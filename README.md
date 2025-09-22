@@ -68,3 +68,4 @@ See `DEPLOYMENT.md` for detailed deployment instructions.
 ## License
 
 Proprietary software. All rights reserved.# Laravel-Rent-Management
+# Laravel-Rent-Management
