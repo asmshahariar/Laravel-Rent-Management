@@ -29,7 +29,10 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(RouteServiceProvider::HOME);
+        $user = Auth::user();
+        $welcomeMessage = "Welcome back, {$user->name}! You're logged in as a " . ucfirst($user->role) . ".";
+
+        return redirect()->intended(RouteServiceProvider::HOME)->with('success', $welcomeMessage);
     }
 
     /**
@@ -37,12 +40,14 @@ class AuthenticatedSessionController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
+        $userName = Auth::user()->name ?? 'User';
+        
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
 
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        return redirect('/')->with('success', "Goodbye, {$userName}! You have been successfully logged out.");
     }
 }

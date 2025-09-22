@@ -356,4 +356,7 @@
         </div>
     </div>
     @endif
+
+    <!-- Sidebar Ad -->
+    <x-ads placement="sidebar" size="medium" />
 </div>

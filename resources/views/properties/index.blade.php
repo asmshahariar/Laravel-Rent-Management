@@ -57,9 +57,18 @@
             </form>
         </div>
 
+        <!-- Banner Ad -->
+        <x-ads placement="banner" size="large" />
+
         @if($properties->count() > 0)
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            @foreach($properties as $property)
+            @foreach($properties as $index => $property)
+                @if($index == 3)
+                    <!-- In-Content Ad after 3rd property -->
+                    <div class="md:col-span-2 lg:col-span-3">
+                        <x-ads placement="in-content" size="large" />
+                    </div>
+                @endif
             <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition duration-300">
                 <div class="relative">
                     @if($property->main_image)

@@ -276,15 +276,22 @@
             })
             .then(response => response.json())
             .then(data => {
-                if (data.success) {
-                    location.reload(); // Reload to update the UI
+                if (data.isFavorited !== undefined) {
+                    // Show success message
+                    if (data.message) {
+                        toastr.success(data.message);
+                    }
+                    // Reload to update the UI
+                    setTimeout(() => {
+                        location.reload();
+                    }, 1500);
                 } else {
-                    alert(data.error || 'Something went wrong');
+                    toastr.error(data.error || 'Something went wrong');
                 }
             })
             .catch(error => {
                 console.error('Error:', error);
-                alert('Something went wrong');
+                toastr.error('Something went wrong');
             });
         }
     </script>

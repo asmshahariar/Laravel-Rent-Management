@@ -14,9 +14,18 @@
             </div>
         </div>
 
+        <!-- Banner Ad -->
+        <x-ads placement="banner" size="large" />
+
         @if($messages->count() > 0)
         <div class="space-y-6">
-            @foreach($messages as $message)
+            @foreach($messages as $index => $message)
+                @if($index == 2)
+                    <!-- In-Content Ad after 2nd message -->
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <x-ads placement="in-content" size="large" />
+                    </div>
+                @endif
             <div class="bg-white rounded-lg shadow-md p-8">
                 <div class="flex items-center justify-between mb-6">
                     <div>
@@ -85,12 +94,9 @@
                         View Property
                     </a>
                     @if(!$message->is_read)
-                        <form action="{{ route('messages.read', $message) }}" method="POST" class="inline">
-                            @csrf
-                            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition duration-200">
-                                Mark as Read
-                            </button>
-                        </form>
+                        <button onclick="markAsRead({{ $message->id }})" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition duration-200">
+                            Mark as Read
+                        </button>
                     @endif
                 </div>
             </div>
@@ -117,4 +123,32 @@
         </div>
         @endif
     </div>
+
+    <script>
+        function markAsRead(messageId) {
+            fetch(`/messages/${messageId}/read`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    toastr.success(data.message || 'Message marked as read successfully!');
+                    // Reload to update the UI
+                    setTimeout(() => {
+                        location.reload();
+                    }, 1500);
+                } else {
+                    toastr.error(data.error || 'Something went wrong');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                toastr.error('Something went wrong');
+            });
+        }
+    </script>
 </x-app-layout>

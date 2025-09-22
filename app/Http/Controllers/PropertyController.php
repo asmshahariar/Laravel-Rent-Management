@@ -102,7 +102,7 @@ class PropertyController extends Controller
         $activeProperties = $user->properties()->where('status', '!=', 'rejected')->count();
         
         if (!$user->isPro() && $activeProperties >= 2) {
-            return back()->withErrors(['limit' => 'You have reached the maximum limit of 2 properties for free users. Upgrade to Pro for unlimited listings.']);
+            return back()->with('error', 'You have reached the maximum limit of 2 properties for free users. Upgrade to Pro for unlimited listings.');
         }
 
         // Process amenities - convert string to array
@@ -127,7 +127,7 @@ class PropertyController extends Controller
             \Log::error('Property creation failed: ' . $e->getMessage());
             \Log::error('Data being saved: ' . json_encode($data));
             
-            return back()->withErrors(['error' => 'Failed to create property: ' . $e->getMessage()])
+            return back()->with('error', 'Failed to create property: ' . $e->getMessage())
                         ->withInput();
         }
     }
@@ -282,7 +282,11 @@ class PropertyController extends Controller
             $isFavorited = true;
         }
 
-        return response()->json(['isFavorited' => $isFavorited]);
+        $message = $isFavorited ? 'Property added to favorites!' : 'Property removed from favorites!';
+        return response()->json([
+            'isFavorited' => $isFavorited,
+            'message' => $message
+        ]);
     }
 
     /**

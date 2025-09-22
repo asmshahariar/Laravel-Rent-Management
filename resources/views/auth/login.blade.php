@@ -51,4 +51,9 @@
             </x-primary-button>
         </div>
     </form>
+
+    <!-- Banner Ad -->
+    <div class="mt-8">
+        <x-ads placement="banner" size="medium" />
+    </div>
 </x-guest-layout>

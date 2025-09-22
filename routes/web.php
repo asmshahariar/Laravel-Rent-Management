@@ -82,6 +82,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard/payments', [DashboardController::class, 'payments'])->name('dashboard.payments');
     Route::get('/dashboard/subscriptions', [DashboardController::class, 'subscriptions'])->name('dashboard.subscriptions');
     
+    // Ad management routes (Admin only)
+    Route::get('/dashboard/ads', [DashboardController::class, 'ads'])->name('dashboard.ads');
+    Route::get('/dashboard/ads/create', [DashboardController::class, 'createAd'])->name('dashboard.ads.create');
+    Route::post('/dashboard/ads', [DashboardController::class, 'storeAd'])->name('dashboard.ads.store');
+    Route::get('/dashboard/ads/{ad}/edit', [DashboardController::class, 'editAd'])->name('dashboard.ads.edit');
+    Route::put('/dashboard/ads/{ad}', [DashboardController::class, 'updateAd'])->name('dashboard.ads.update');
+    Route::delete('/dashboard/ads/{ad}', [DashboardController::class, 'deleteAd'])->name('dashboard.ads.delete');
+    
     // Profile
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

@@ -60,6 +60,9 @@
         </div>
         @endauth
 
+        <!-- Banner Ad -->
+        <x-ads placement="banner" size="large" />
+
         <!-- Subscription Plans -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
             <!-- Tenant Pro Plan -->
@@ -206,6 +209,9 @@
                 @endauth
             </div>
         </div>
+
+        <!-- In-Content Ad -->
+        <x-ads placement="in-content" size="large" />
 
         <!-- Payment Methods -->
         <div class="mt-12 bg-gray-50 rounded-lg p-8">

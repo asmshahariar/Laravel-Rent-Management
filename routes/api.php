@@ -32,6 +32,19 @@ Route::prefix('v1')->group(function () {
     
     // Public subscription routes
     Route::get('/subscriptions/plans', [SubscriptionController::class, 'plans']);
+    
+    // Ad tracking routes
+    Route::post('/ads/{ad}/view', function ($ad) {
+        $ad = \App\Models\Ad::findOrFail($ad);
+        $ad->incrementViewCount();
+        return response()->json(['success' => true]);
+    });
+    
+    Route::post('/ads/{ad}/click', function ($ad) {
+        $ad = \App\Models\Ad::findOrFail($ad);
+        $ad->incrementClickCount();
+        return response()->json(['success' => true]);
+    });
 });
 
 // Protected API routes
