@@ -1,0 +1,230 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Property;
+use App\Models\User;
+use Illuminate\Database\Seeder;
+
+class PropertySeeder extends Seeder
+{
+    /**
+     * Run the database seeds.
+     */
+    public function run(): void
+    {
+        $owners = User::where('role', 'owner')->get();
+        
+        if ($owners->isEmpty()) {
+            $this->command->warn('No owners found. Please run UserSeeder first.');
+            return;
+        }
+
+        $properties = [
+            [
+                'title' => 'Modern 3BHK Apartment in Zindabazar',
+                'description' => 'Beautiful modern apartment in the heart of Zindabazar. Fully furnished with all modern amenities. Perfect for families or professionals. Close to schools, hospitals, and shopping centers.',
+                'rent_amount' => 25000,
+                'location' => 'Zindabazar',
+                'address' => 'House 15, Road 3, Zindabazar, Sylhet',
+                'area' => 'Zindabazar',
+                'property_type' => 'apartment',
+                'bedrooms' => 3,
+                'bathrooms' => 2,
+                'balconies' => 2,
+                'is_furnished' => true,
+                'has_parking' => true,
+                'has_elevator' => true,
+                'has_generator' => true,
+                'has_security' => true,
+                'floor_number' => '5th',
+                'total_floors' => '8',
+                'size_sqft' => 1200,
+                'amenities' => ['AC', 'Refrigerator', 'Washing Machine', 'TV', 'WiFi'],
+                'status' => 'approved',
+                'is_featured' => true,
+                'featured_until' => now()->addDays(7),
+            ],
+            [
+                'title' => 'Spacious 2BHK House in Ambarkhana',
+                'description' => 'Lovely 2-bedroom house in a quiet neighborhood. Semi-furnished with basic amenities. Great for small families. Near parks and recreational areas.',
+                'rent_amount' => 18000,
+                'location' => 'Ambarkhana',
+                'address' => 'House 8, Road 12, Ambarkhana, Sylhet',
+                'area' => 'Ambarkhana',
+                'property_type' => 'house',
+                'bedrooms' => 2,
+                'bathrooms' => 1,
+                'balconies' => 1,
+                'is_furnished' => false,
+                'has_parking' => true,
+                'has_elevator' => false,
+                'has_generator' => false,
+                'has_security' => true,
+                'floor_number' => 'Ground',
+                'total_floors' => '2',
+                'size_sqft' => 800,
+                'amenities' => ['Basic Furniture', 'Kitchen'],
+                'status' => 'approved',
+                'is_featured' => false,
+            ],
+            [
+                'title' => 'Luxury 4BHK Duplex in Dargah Gate',
+                'description' => 'Premium duplex apartment with stunning city views. Fully furnished with luxury amenities. Perfect for executives and high-income families.',
+                'rent_amount' => 45000,
+                'location' => 'Dargah Gate',
+                'address' => 'House 25, Road 5, Dargah Gate, Sylhet',
+                'area' => 'Dargah Gate',
+                'property_type' => 'duplex',
+                'bedrooms' => 4,
+                'bathrooms' => 3,
+                'balconies' => 3,
+                'is_furnished' => true,
+                'has_parking' => true,
+                'has_elevator' => true,
+                'has_generator' => true,
+                'has_security' => true,
+                'has_swimming_pool' => true,
+                'has_gym' => true,
+                'floor_number' => '7th-8th',
+                'total_floors' => '10',
+                'size_sqft' => 2000,
+                'amenities' => ['AC', 'Refrigerator', 'Washing Machine', 'TV', 'WiFi', 'Gym', 'Swimming Pool'],
+                'status' => 'approved',
+                'is_featured' => true,
+                'featured_until' => now()->addDays(5),
+            ],
+            [
+                'title' => 'Cozy 1BHK Flat in Upashahar',
+                'description' => 'Compact and comfortable 1-bedroom flat. Perfect for students or young professionals. Basic amenities included.',
+                'rent_amount' => 12000,
+                'location' => 'Upashahar',
+                'address' => 'House 12, Road 8, Upashahar, Sylhet',
+                'area' => 'Upashahar',
+                'property_type' => 'flat',
+                'bedrooms' => 1,
+                'bathrooms' => 1,
+                'balconies' => 1,
+                'is_furnished' => false,
+                'has_parking' => false,
+                'has_elevator' => false,
+                'has_generator' => false,
+                'has_security' => true,
+                'floor_number' => '3rd',
+                'total_floors' => '4',
+                'size_sqft' => 500,
+                'amenities' => ['Basic Furniture'],
+                'status' => 'approved',
+                'is_featured' => false,
+            ],
+            [
+                'title' => 'Family Villa in Sobhanighat',
+                'description' => 'Spacious family villa with garden. Perfect for large families. Semi-furnished with modern facilities.',
+                'rent_amount' => 35000,
+                'location' => 'Sobhanighat',
+                'address' => 'House 30, Road 15, Sobhanighat, Sylhet',
+                'area' => 'Sobhanighat',
+                'property_type' => 'villa',
+                'bedrooms' => 5,
+                'bathrooms' => 3,
+                'balconies' => 4,
+                'is_furnished' => false,
+                'has_parking' => true,
+                'has_elevator' => false,
+                'has_generator' => true,
+                'has_security' => true,
+                'floor_number' => 'Ground-1st',
+                'total_floors' => '2',
+                'size_sqft' => 2500,
+                'amenities' => ['Garden', 'Parking', 'Generator'],
+                'status' => 'approved',
+                'is_featured' => false,
+            ],
+            [
+                'title' => 'Modern 2BHK Apartment in Mirabazar',
+                'description' => 'Contemporary apartment with modern design. Fully furnished with all necessary amenities. Great location with easy access to city center.',
+                'rent_amount' => 22000,
+                'location' => 'Mirabazar',
+                'address' => 'House 18, Road 6, Mirabazar, Sylhet',
+                'area' => 'Mirabazar',
+                'property_type' => 'apartment',
+                'bedrooms' => 2,
+                'bathrooms' => 2,
+                'balconies' => 2,
+                'is_furnished' => true,
+                'has_parking' => true,
+                'has_elevator' => true,
+                'has_generator' => true,
+                'has_security' => true,
+                'floor_number' => '4th',
+                'total_floors' => '6',
+                'size_sqft' => 1000,
+                'amenities' => ['AC', 'Refrigerator', 'Washing Machine', 'TV', 'WiFi'],
+                'status' => 'approved',
+                'is_featured' => false,
+            ],
+            [
+                'title' => 'Budget 1BHK House in Tilagor',
+                'description' => 'Affordable 1-bedroom house in a peaceful area. Basic amenities provided. Perfect for budget-conscious tenants.',
+                'rent_amount' => 10000,
+                'location' => 'Tilagor',
+                'address' => 'House 5, Road 2, Tilagor, Sylhet',
+                'area' => 'Tilagor',
+                'property_type' => 'house',
+                'bedrooms' => 1,
+                'bathrooms' => 1,
+                'balconies' => 1,
+                'is_furnished' => false,
+                'has_parking' => false,
+                'has_elevator' => false,
+                'has_generator' => false,
+                'has_security' => false,
+                'floor_number' => 'Ground',
+                'total_floors' => '1',
+                'size_sqft' => 400,
+                'amenities' => ['Basic Kitchen'],
+                'status' => 'approved',
+                'is_featured' => false,
+            ],
+            [
+                'title' => 'Executive 3BHK Apartment in Shibganj',
+                'description' => 'Premium apartment for executives. Fully furnished with luxury amenities. 24/7 security and maintenance.',
+                'rent_amount' => 30000,
+                'location' => 'Shibganj',
+                'address' => 'House 22, Road 10, Shibganj, Sylhet',
+                'area' => 'Shibganj',
+                'property_type' => 'apartment',
+                'bedrooms' => 3,
+                'bathrooms' => 2,
+                'balconies' => 2,
+                'is_furnished' => true,
+                'has_parking' => true,
+                'has_elevator' => true,
+                'has_generator' => true,
+                'has_security' => true,
+                'has_gym' => true,
+                'floor_number' => '6th',
+                'total_floors' => '12',
+                'size_sqft' => 1400,
+                'amenities' => ['AC', 'Refrigerator', 'Washing Machine', 'TV', 'WiFi', 'Gym'],
+                'status' => 'approved',
+                'is_featured' => true,
+                'featured_until' => now()->addDays(3),
+            ],
+        ];
+
+        foreach ($properties as $index => $propertyData) {
+            $owner = $owners->random();
+            $propertyData['owner_id'] = $owner->id;
+            
+            // Add some random images
+            $propertyData['images'] = [
+                'properties/sample1.jpg',
+                'properties/sample2.jpg',
+                'properties/sample3.jpg',
+            ];
+            
+            Property::create($propertyData);
+        }
+    }
+}

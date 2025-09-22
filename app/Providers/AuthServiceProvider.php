@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Providers;
+
+// use Illuminate\Support\Facades\Gate;
+use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
+
+class AuthServiceProvider extends ServiceProvider
+{
+    /**
+     * The model to policy mappings for the application.
+     *
+     * @var array<class-string, class-string>
+     */
+    protected $policies = [
+        \App\Models\Property::class => \App\Policies\PropertyPolicy::class,
+        \App\Models\Message::class => \App\Policies\MessagePolicy::class,
+        \App\Models\Payment::class => \App\Policies\PaymentPolicy::class,
+    ];
+
+    /**
+     * Register any authentication / authorization services.
+     */
+    public function boot(): void
+    {
+        \Illuminate\Support\Facades\Gate::define('admin', function ($user) {
+            return $user->isAdmin();
+        });
+    }
+}
