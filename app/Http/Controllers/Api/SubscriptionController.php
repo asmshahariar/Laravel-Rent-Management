@@ -93,7 +93,7 @@ class SubscriptionController extends Controller
     /**
      * Subscribe to a plan
      */
-    public function subscribe(Request $request)
+public function subscribe(Request $request)
     {
         $request->validate([
             'plan' => 'required|in:tenant_pro,owner_pro',
@@ -104,16 +104,19 @@ class SubscriptionController extends Controller
         $plan = $request->plan;
         $paymentMethod = $request->payment_method;
         
-        // Check if user already has an active subscription
-        $activeSubscription = $user->subscriptions()
-            ->where('status', 'completed')
-            ->where('expires_at', '>', now())
-            ->first();
-
-        if ($activeSubscription) {
+        // Check if user already has an active Pro subscription
+        if ($user->isPro()) {
             return response()->json([
                 'success' => false,
-                'message' => 'You already have an active subscription'
+                'message' => 'You already have an active Pro subscription. You can renew after it expires on ' . $user->subscription_expires_at->format('M d, Y')
+            ], 400);
+        }
+
+        // Check if user is trying to buy the wrong plan for their role
+        if (($user->isTenant() && $plan !== 'tenant_pro') || ($user->isOwner() && $plan !== 'owner_pro')) {
+            return response()->json([
+                'success' => false,
+                'message' => 'This plan is not available for your account type'
             ], 400);
         }
 

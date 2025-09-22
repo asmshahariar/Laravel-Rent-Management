@@ -61,7 +61,7 @@
         @endauth
 
         <!-- Banner Ad -->
-        <x-ads placement="banner" size="large" />
+        <x-ad-display placement="header" />
 
         <!-- Subscription Plans -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -118,13 +118,23 @@
 
                 @auth
                     @if(Auth::user()->isTenant())
-                        <a href="{{ route('subscriptions.create') }}?plan=tenant_pro" class="w-full bg-blue-600 text-white py-3 px-6 rounded-md hover:bg-blue-700 transition duration-200 text-center block">
-                            @if(Auth::user()->isPro())
-                                Manage Subscription
-                            @else
+                        @if(Auth::user()->isPro())
+                            <div class="w-full bg-green-100 text-green-800 py-3 px-6 rounded-md text-center block">
+                                <div class="flex items-center justify-center">
+                                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                    Pro Active
+                                </div>
+                                <div class="text-sm mt-1">
+                                    Expires {{ Auth::user()->subscription_expires_at->format('M d, Y') }}
+                                </div>
+                            </div>
+                        @else
+                            <a href="{{ route('subscriptions.create') }}?plan=tenant_pro" class="w-full bg-blue-600 text-white py-3 px-6 rounded-md hover:bg-blue-700 transition duration-200 text-center block">
                                 Upgrade to Pro
-                            @endif
-                        </a>
+                            </a>
+                        @endif
                     @else
                         <button disabled class="w-full bg-gray-400 text-white py-3 px-6 rounded-md cursor-not-allowed text-center block">
                             For Tenants Only
@@ -190,13 +200,23 @@
 
                 @auth
                     @if(Auth::user()->isOwner())
-                        <a href="{{ route('subscriptions.create') }}?plan=owner_pro" class="w-full bg-green-600 text-white py-3 px-6 rounded-md hover:bg-green-700 transition duration-200 text-center block">
-                            @if(Auth::user()->isPro())
-                                Manage Subscription
-                            @else
+                        @if(Auth::user()->isPro())
+                            <div class="w-full bg-green-100 text-green-800 py-3 px-6 rounded-md text-center block">
+                                <div class="flex items-center justify-center">
+                                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                    Pro Active
+                                </div>
+                                <div class="text-sm mt-1">
+                                    Expires {{ Auth::user()->subscription_expires_at->format('M d, Y') }}
+                                </div>
+                            </div>
+                        @else
+                            <a href="{{ route('subscriptions.create') }}?plan=owner_pro" class="w-full bg-green-600 text-white py-3 px-6 rounded-md hover:bg-green-700 transition duration-200 text-center block">
                                 Upgrade to Pro
-                            @endif
-                        </a>
+                            </a>
+                        @endif
                     @else
                         <button disabled class="w-full bg-gray-400 text-white py-3 px-6 rounded-md cursor-not-allowed text-center block">
                             For Owners Only
@@ -211,7 +231,7 @@
         </div>
 
         <!-- In-Content Ad -->
-        <x-ads placement="in-content" size="large" />
+        <x-ad-display placement="in-content" />
 
         <!-- Payment Methods -->
         <div class="mt-12 bg-gray-50 rounded-lg p-8">

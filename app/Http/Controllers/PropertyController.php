@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Property;
 use App\Models\Favorite;
 use App\Models\Message;
+use App\Models\User;
+use App\Notifications\NewMessageNotification;
+use App\Services\ContentFilterService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -204,16 +207,24 @@ class PropertyController extends Controller
 
         $data = $request->all();
 
-        // Handle image uploads
+        // Handle images - merge existing and new images
+        $images = [];
+        
+        // Keep existing images that weren't removed
+        if ($request->has('existing_images')) {
+            $images = array_merge($images, $request->existing_images);
+        }
+        
+        // Add new uploaded images
         if ($request->hasFile('images')) {
-            $images = [];
             foreach ($request->file('images') as $image) {
                 $filename = time() . '_' . Str::random(10) . '.' . $image->getClientOriginalExtension();
                 $path = $image->storeAs('properties', $filename, 'public');
                 $images[] = $path;
             }
-            $data['images'] = $images;
         }
+        
+        $data['images'] = $images;
 
         // Process amenities - convert string to array
         if (!empty($data['amenities'])) {
@@ -226,6 +237,34 @@ class PropertyController extends Controller
 
         return redirect()->route('properties.show', $property)
             ->with('success', 'Property updated successfully!');
+    }
+
+    /**
+     * Delete a specific image from a property
+     */
+    public function deleteImage(Property $property, $imageIndex)
+    {
+        $this->authorize('update', $property);
+        
+        $images = $property->images;
+        if (isset($images[$imageIndex])) {
+            // Remove the image from storage
+            $imagePath = $images[$imageIndex];
+            if (Storage::disk('public')->exists($imagePath)) {
+                Storage::disk('public')->delete($imagePath);
+            }
+            
+            // Remove from array
+            unset($images[$imageIndex]);
+            $images = array_values($images); // Re-index array
+            
+            // Update property
+            $property->update(['images' => $images]);
+            
+            return response()->json(['success' => true, 'message' => 'Image deleted successfully']);
+        }
+        
+        return response()->json(['success' => false, 'message' => 'Image not found'], 404);
     }
 
     /**
@@ -312,25 +351,41 @@ class PropertyController extends Controller
             }
         }
 
-        $request->validate([
-            'message' => 'required|string|max:1000',
+        // Validate message content with content filtering
+        $validationRules = array_merge([
             'tenant_phone' => 'nullable|string|max:20',
             'tenant_email' => 'nullable|email|max:255',
-        ]);
+        ], ContentFilterService::getValidationRules());
+        
+        $request->validate($validationRules);
 
-        Message::create([
-            'tenant_id' => $user->id,
-            'owner_id' => $property->owner_id,
+        // Generate conversation ID
+        $conversationId = Message::generateConversationId($user->id, $property->owner_id, $property->id);
+
+        $message = Message::create([
+            'conversation_id' => $conversationId,
+            'sender_id' => $user->id,
+            'receiver_id' => $property->owner_id,
+            'sender_type' => 'tenant',
+            'is_reply' => false,
+            'tenant_id' => $user->id, // Keep for backward compatibility
+            'owner_id' => $property->owner_id, // Keep for backward compatibility
             'property_id' => $property->id,
             'message' => $request->message,
             'tenant_phone' => $request->tenant_phone,
             'tenant_email' => $request->tenant_email,
         ]);
 
+        // Send notification to the property owner
+        $owner = User::find($property->owner_id);
+        if ($owner) {
+            $owner->notify(new NewMessageNotification($message));
+        }
+
         // Increment inquiries count
         $property->increment('inquiries_count');
 
-        return back()->with('success', 'Message sent successfully!');
+        return back()->with('success', 'Message sent successfully! The owner will be notified.');
     }
 
     /**

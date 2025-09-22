@@ -208,7 +208,11 @@
     </div>
 
     <!-- Banner Ad -->
-    <x-ads placement="banner" size="large" />
+    <div class="bg-gray-50 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <x-ad-display placement="header" />
+        </div>
+    </div>
 
     <!-- Stats Section -->
     <div class="bg-white py-16">
@@ -239,45 +243,76 @@
                 <p class="text-gray-600">Handpicked premium properties in prime locations</p>
             </div>
             
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- Featured Properties Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 @foreach($featuredProperties as $property)
-                <div class="bg-white rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition duration-300">
+                <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-200 border border-gray-200">
                     <div class="relative">
                         @if($property->main_image)
                             <img src="{{ Storage::url($property->main_image) }}" alt="{{ $property->title }}" class="w-full h-48 object-cover">
                         @else
-                            <div class="w-full h-48 bg-gray-200 flex items-center justify-center">
-                                <span class="text-gray-400">No Image</span>
+                            <div class="w-full h-48 bg-gray-100 flex items-center justify-center">
+                                <div class="text-center">
+                                    <svg class="w-12 h-12 text-gray-400 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                    </svg>
+                                    <span class="text-gray-500 text-sm">No Image</span>
+                                </div>
                             </div>
                         @endif
-                        <div class="absolute top-4 left-4 bg-yellow-500 text-white px-2 py-1 rounded text-sm font-medium">
+                        
+                        <!-- Featured Badge -->
+                        <div class="absolute top-3 left-3 bg-yellow-500 text-white px-2 py-1 rounded text-xs font-medium">
                             Featured
                         </div>
-                        <div class="absolute top-4 right-4 bg-white text-gray-800 px-2 py-1 rounded text-sm font-bold">
+                        
+                        <!-- Price Badge -->
+                        <div class="absolute top-3 right-3 bg-white text-gray-800 px-2 py-1 rounded text-sm font-medium border">
                             {{ $property->formatted_rent }}
                         </div>
                     </div>
-                    <div class="p-6">
-                        <h3 class="text-xl font-semibold text-gray-900 mb-2">{{ $property->title }}</h3>
-                        <p class="text-gray-600 mb-4">{{ $property->location }}, {{ $property->area }}</p>
-                        <div class="flex items-center justify-between text-sm text-gray-500 mb-4">
+                    
+                    <div class="p-4">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-2">{{ $property->title }}</h3>
+                        
+                        <p class="text-gray-600 mb-3 text-sm">
+                            {{ $property->location }}
+                        </p>
+                        
+                        <!-- Property Details -->
+                        <div class="flex items-center justify-between text-xs text-gray-500 mb-4">
                             <span>{{ $property->bedrooms }} Bed</span>
                             <span>{{ $property->bathrooms }} Bath</span>
                             <span>{{ $property->property_type }}</span>
                         </div>
-                        <a href="{{ route('properties.show', $property) }}" class="block w-full bg-blue-600 text-white text-center py-2 rounded-md hover:bg-blue-700 transition duration-200">
+                        
+                        <a href="{{ route('properties.show', $property) }}" class="block w-full bg-blue-600 text-white text-center py-2 rounded hover:bg-blue-700 transition-colors duration-200 font-medium">
                             View Details
                         </a>
                     </div>
                 </div>
                 @endforeach
             </div>
+            
+            <div class="text-center mt-12">
+                <a href="{{ route('properties.index') }}" class="inline-flex items-center bg-blue-600 text-white px-8 py-3 rounded-lg hover:bg-blue-700 transition-colors duration-200 font-medium shadow-md">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                    </svg>
+                    View All Properties
+                </a>
+            </div>
         </div>
     </div>
     @endif
 
     <!-- In-Content Ad -->
-    <x-ads placement="in-content" size="medium" />
+    <div class="bg-white py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <x-ad-display placement="in-content" />
+        </div>
+    </div>
 
     <!-- Latest Properties -->
     @if(isset($latestProperties) && $latestProperties->count() > 0)

@@ -94,6 +94,7 @@ class User extends Authenticatable
         return $this->subscription_status === 'free' || !$this->isPro();
     }
 
+
     /**
      * Get user's subscription plan name
      */

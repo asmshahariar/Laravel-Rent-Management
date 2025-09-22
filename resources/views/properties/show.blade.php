@@ -41,6 +41,11 @@
                     <p class="text-gray-700 leading-relaxed">{{ $property->description }}</p>
                 </div>
 
+                <!-- In-Content Ad -->
+                <div class="mb-8">
+                    <x-ad-display placement="in-content" />
+                </div>
+
                 <!-- Property Details -->
                 <div class="bg-white rounded-lg shadow-md p-6 mb-8">
                     <h2 class="text-2xl font-bold text-gray-900 mb-4">Property Details</h2>
@@ -130,10 +135,46 @@
                             </svg>
                         </div>
                         <h3 class="text-lg font-semibold text-gray-900">{{ $property->owner->name }}</h3>
-                        <p class="text-gray-600">{{ $property->owner->email }}</p>
-                        @if($property->owner->phone)
-                            <p class="text-gray-600">{{ $property->owner->phone }}</p>
-                        @endif
+                        
+                        @auth
+                            @if(Auth::user()->isTenant())
+                                @if(Auth::user()->isPro())
+                                    <!-- Pro Tenant - Show Contact Info -->
+                                    <p class="text-gray-600">{{ $property->owner->email }}</p>
+                                    @if($property->owner->phone)
+                                        <p class="text-gray-600">{{ $property->owner->phone }}</p>
+                                    @endif
+                                    <div class="mt-3">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                            <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                                            </svg>
+                                            Pro Access
+                                        </span>
+                                    </div>
+                                @else
+                                    <!-- Free Tenant - Hide Contact Info -->
+                                    <p class="text-gray-500 italic">Contact information available for Pro tenants</p>
+                                    <div class="mt-3">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                            <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                                <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                                            </svg>
+                                            Free Plan
+                                        </span>
+                                    </div>
+                                @endif
+                            @else
+                                <!-- Owner/Admin - Show Contact Info -->
+                                <p class="text-gray-600">{{ $property->owner->email }}</p>
+                                @if($property->owner->phone)
+                                    <p class="text-gray-600">{{ $property->owner->phone }}</p>
+                                @endif
+                            @endif
+                        @else
+                            <!-- Guest - Hide Contact Info -->
+                            <p class="text-gray-500 italic">Login to view contact information</p>
+                        @endauth
                     </div>
                 </div>
 
@@ -182,11 +223,19 @@
                         </div>
 
                         <!-- In-Content Ad -->
-                        <x-ads placement="in-content" size="medium" />
+                        <x-ad-display placement="in-content" />
 
-                        <!-- Contact Form -->
+                        <!-- Message Owner -->
                         <div class="bg-white rounded-lg shadow-md p-6 mb-8">
-                            <h2 class="text-2xl font-bold text-gray-900 mb-4">Contact Owner</h2>
+                            <h2 class="text-2xl font-bold text-gray-900 mb-4">Message Owner</h2>
+                            <p class="text-gray-600 mb-4">
+                                @if(Auth::user()->isPro())
+                                    Send a message to the property owner. You can also see their contact information above.
+                                @else
+                                    Send a message to the property owner. 
+                                    <a href="{{ route('subscriptions.index') }}" class="text-blue-600 hover:text-blue-800">Upgrade to Pro</a> to see their direct contact information.
+                                @endif
+                            </p>
                             
                             @if(!Auth::user()->canSendMessage())
                                 <div class="mb-4 bg-yellow-50 border border-yellow-200 rounded-lg p-4">
@@ -206,14 +255,18 @@
                                     </div>
                                 </div>
                             @endif
-                            <form action="{{ route('properties.message', $property) }}" method="POST">
+                            <form action="{{ route('properties.message', $property) }}" method="POST" id="messageForm">
                                 @csrf
                                 <div class="space-y-4">
                                     <div>
                                         <label class="block text-sm font-medium text-gray-700 mb-2">Your Message</label>
-                                        <textarea name="message" rows="4" required
+                                        <textarea name="message" id="messageText" rows="4" required
                                                   class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                                                   placeholder="Tell the owner about your interest..."></textarea>
+                                        <div id="messageError" class="text-red-600 text-sm mt-1 hidden"></div>
+                                        <div class="text-sm text-gray-500 mt-1">
+                                            <strong>Note:</strong> Phone numbers, email addresses, social media handles, and external links are not allowed in messages.
+                                        </div>
                                     </div>
                                     <div>
                                         <label class="block text-sm font-medium text-gray-700 mb-2">Your Phone (Optional)</label>
@@ -225,7 +278,10 @@
                                         <input type="email" name="tenant_email" value="{{ Auth::user()->email }}"
                                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
                                     </div>
-                                    <button type="submit" class="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition duration-200">
+                                    <button type="submit" class="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition duration-200 flex items-center justify-center">
+                                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                                        </svg>
                                         Send Message
                                     </button>
                                 </div>
@@ -234,10 +290,10 @@
                     @endif
                 @else
                     <div class="bg-white rounded-lg shadow-md p-6 mb-8">
-                        <h2 class="text-2xl font-bold text-gray-900 mb-4">Contact Owner</h2>
-                        <p class="text-gray-600 mb-4">Please login to contact the property owner.</p>
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4">Message Owner</h2>
+                        <p class="text-gray-600 mb-4">Please login to send a message to the property owner.</p>
                         <a href="{{ route('login') }}" class="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition duration-200 text-center block">
-                            Login to Contact
+                            Login to Message
                         </a>
                     </div>
                 @endauth
@@ -264,7 +320,7 @@
         </div>
     </div>
 
-    <!-- JavaScript for Favorite Toggle -->
+    <!-- JavaScript for Favorite Toggle and Message Validation -->
     <script>
         function toggleFavorite(propertyId) {
             fetch(`/properties/${propertyId}/favorite`, {
@@ -294,5 +350,108 @@
                 toastr.error('Something went wrong');
             });
         }
+
+        // Message content validation
+        function validateMessage(message) {
+            const errors = [];
+            
+            // Phone number patterns
+            const phonePatterns = [
+                /01[3-9]\d{8}/, // Bangladeshi phone numbers
+                /\+8801[3-9]\d{8}/, // International format with +880
+                /8801[3-9]\d{8}/, // International format with 880
+                /\b\d{10,15}\b/, // Generic phone patterns
+                /\b\d{3}[\s\-\.]?\d{3}[\s\-\.]?\d{4}\b/, // Phone with separators
+                /\b\d{4}[\s\-\.]?\d{3}[\s\-\.]?\d{3}\b/, // Phone with separators
+                /\+\d{1,3}[\s\-\.]?\d{3,4}[\s\-\.]?\d{3,4}[\s\-\.]?\d{3,4}/, // International
+            ];
+            
+            // Email pattern
+            const emailPattern = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/;
+            
+            // Social media patterns
+            const socialPatterns = [
+                /@\w+/, // Twitter/Instagram handles
+                /facebook\.com\/\w+/,
+                /instagram\.com\/\w+/,
+                /twitter\.com\/\w+/,
+                /linkedin\.com\/in\/\w+/,
+                /t\.me\/\w+/, // Telegram
+                /wa\.me\/\d+/, // WhatsApp
+            ];
+            
+            // External link patterns
+            const linkPatterns = [
+                /https?:\/\/[^\s]+/,
+                /www\.[^\s]+/,
+                /[a-zA-Z0-9-]+\.[a-zA-Z]{2,}\/[^\s]*/,
+            ];
+            
+            // Check for phone numbers
+            for (let pattern of phonePatterns) {
+                if (pattern.test(message)) {
+                    errors.push('Phone numbers are not allowed in messages.');
+                    break;
+                }
+            }
+            
+            // Check for email addresses
+            if (emailPattern.test(message)) {
+                errors.push('Email addresses are not allowed in messages.');
+            }
+            
+            // Check for social media handles
+            for (let pattern of socialPatterns) {
+                if (pattern.test(message)) {
+                    errors.push('Social media handles are not allowed in messages.');
+                    break;
+                }
+            }
+            
+            // Check for external links
+            for (let pattern of linkPatterns) {
+                if (pattern.test(message)) {
+                    errors.push('External links are not allowed in messages.');
+                    break;
+                }
+            }
+            
+            return errors;
+        }
+
+        // Add event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            const messageText = document.getElementById('messageText');
+            const messageError = document.getElementById('messageError');
+            const messageForm = document.getElementById('messageForm');
+            
+            if (messageText && messageError && messageForm) {
+                // Real-time validation
+                messageText.addEventListener('input', function() {
+                    const errors = validateMessage(this.value);
+                    if (errors.length > 0) {
+                        messageError.textContent = errors[0];
+                        messageError.classList.remove('hidden');
+                        messageText.classList.add('border-red-500');
+                    } else {
+                        messageError.classList.add('hidden');
+                        messageText.classList.remove('border-red-500');
+                    }
+                });
+                
+                // Form submission validation
+                messageForm.addEventListener('submit', function(e) {
+                    const errors = validateMessage(messageText.value);
+                    if (errors.length > 0) {
+                        e.preventDefault();
+                        messageError.textContent = errors[0];
+                        messageError.classList.remove('hidden');
+                        messageText.classList.add('border-red-500');
+                        messageText.focus();
+                        return false;
+                    }
+                });
+            }
+        });
     </script>
 </x-app-layout>

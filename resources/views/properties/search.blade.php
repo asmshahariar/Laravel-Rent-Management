@@ -3,9 +3,9 @@
     
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="mb-8">
-            <div class="flex items-center justify-between">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-4 sm:space-y-0">
                 <div>
-                    <h1 class="text-3xl font-bold text-gray-900">Search Results</h1>
+                    <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Search Results</h1>
                     <p class="text-gray-600 mt-2">
                         @if(request()->hasAny(['location', 'property_type', 'max_rent', 'bedrooms']))
                             Found {{ $properties->total() }} properties matching your criteria
@@ -14,7 +14,7 @@
                         @endif
                     </p>
                 </div>
-                <a href="{{ route('properties.index') }}" class="bg-gray-600 text-white px-6 py-3 rounded-md hover:bg-gray-700 transition duration-200">
+                <a href="{{ route('properties.index') }}" class="bg-gray-600 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-md hover:bg-gray-700 transition duration-200 text-center">
                     View All Properties
                 </a>
             </div>
@@ -24,7 +24,7 @@
         <div class="bg-white rounded-lg shadow-md p-6 mb-8">
             <form action="{{ route('search') }}" method="GET">
                 <!-- Basic Search Filters (Available to All Users) -->
-                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">Location</label>
                         <input type="text" name="location" value="{{ request('location') }}" placeholder="Enter area or location" 
@@ -262,7 +262,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <!-- Sidebar Ad -->
             <div class="lg:col-span-1">
-                <x-ads placement="sidebar" size="medium" />
+                <x-ad-display placement="sidebar" />
             </div>
             
             <!-- Pro Upgrade Prompt for Free Users -->

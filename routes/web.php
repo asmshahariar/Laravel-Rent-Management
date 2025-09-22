@@ -17,6 +17,7 @@ Route::get('/search', [PropertyController::class, 'search'])->name('search');
 Route::get('/about', [HomeController::class, 'about'])->name('about');
 Route::get('/contact', [HomeController::class, 'contact'])->name('contact');
 
+
 // Test routes
 Route::get('/test-auth', [App\Http\Controllers\TestController::class, 'checkAuth'])->name('test.auth');
 Route::get('/test-property-creation', [App\Http\Controllers\TestController::class, 'testPropertyCreation'])->name('test.property.creation');
@@ -100,6 +101,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('can:update,property')->group(function () {
         Route::get('/properties/{property}/edit', [PropertyController::class, 'edit'])->name('properties.edit');
         Route::put('/properties/{property}', [PropertyController::class, 'update'])->name('properties.update');
+        Route::delete('/properties/{property}/images/{image}', [PropertyController::class, 'deleteImage'])->name('properties.delete-image');
         Route::delete('/properties/{property}', [PropertyController::class, 'destroy'])->name('properties.destroy');
     });
     
@@ -149,6 +151,26 @@ Route::middleware(['auth', 'verified'])->group(function () {
 // Admin routes
 Route::middleware(['auth', 'verified', 'can:admin'])->prefix('admin')->name('admin.')->group(function () {
     // Admin routes will be handled by Filament
+});
+
+// Chat routes
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/chat', [App\Http\Controllers\ChatController::class, 'index'])->name('chat.index');
+    Route::get('/chat/{propertyId}', [App\Http\Controllers\ChatController::class, 'show'])->name('chat.show');
+    Route::post('/chat/{propertyId}/send', [App\Http\Controllers\ChatController::class, 'sendMessage'])->name('chat.send');
+    
+    // Admin Ad Management Routes
+    Route::middleware(['can:admin'])->prefix('admin')->name('admin.')->group(function () {
+        Route::resource('ads', App\Http\Controllers\Admin\AdController::class);
+        Route::get('ads/placement-guide', function () {
+            return view('admin.ads.placement-guide');
+        })->name('ads.placement-guide');
+    });
+    
+    // Ad tracking routes
+Route::post('/track-ad-view/{ad}', [App\Http\Controllers\AdController::class, 'trackView'])->name('ads.track.view');
+Route::post('/track-ad-click/{ad}', [App\Http\Controllers\AdController::class, 'trackClick'])->name('ads.track.click');
+
 });
 
 // Admin payment management routes

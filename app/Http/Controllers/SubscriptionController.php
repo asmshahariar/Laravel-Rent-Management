@@ -58,7 +58,7 @@ class SubscriptionController extends Controller
     /**
      * Show subscription form
      */
-    public function create(Request $request)
+public function create(Request $request)
     {
         $plan = $request->get('plan');
         $validPlans = ['tenant_pro', 'owner_pro'];
@@ -70,15 +70,16 @@ class SubscriptionController extends Controller
 
         $user = Auth::user();
         
-        // Check if user already has an active subscription
-        $activeSubscription = $user->subscriptions()
-            ->where('status', 'completed')
-            ->where('expires_at', '>', now())
-            ->first();
-
-        if ($activeSubscription) {
+        // Check if user already has an active Pro subscription
+        if ($user->isPro()) {
             return redirect()->route('subscriptions.index')
-                ->withErrors(['error' => 'You already have an active subscription']);
+                ->withErrors(['error' => 'You already have an active Pro subscription. You can renew after it expires on ' . $user->subscription_expires_at->format('M d, Y')]);
+        }
+
+        // Check if user is trying to buy the wrong plan for their role
+        if (($user->isTenant() && $plan !== 'tenant_pro') || ($user->isOwner() && $plan !== 'owner_pro')) {
+            return redirect()->route('subscriptions.index')
+                ->withErrors(['error' => 'This plan is not available for your account type']);
         }
 
         $planDetails = $this->getPlanDetails($plan);
@@ -89,7 +90,7 @@ class SubscriptionController extends Controller
     /**
      * Process subscription payment
      */
-    public function store(Request $request)
+public function store(Request $request)
     {
         $request->validate([
             'plan' => 'required|in:tenant_pro,owner_pro',
@@ -100,15 +101,16 @@ class SubscriptionController extends Controller
         $plan = $request->plan;
         $paymentMethod = $request->payment_method;
         
-        // Check if user already has an active subscription
-        $activeSubscription = $user->subscriptions()
-            ->where('status', 'completed')
-            ->where('expires_at', '>', now())
-            ->first();
-
-        if ($activeSubscription) {
+        // Check if user already has an active Pro subscription
+        if ($user->isPro()) {
             return redirect()->route('subscriptions.index')
-                ->withErrors(['error' => 'You already have an active subscription']);
+                ->withErrors(['error' => 'You already have an active Pro subscription. You can renew after it expires on ' . $user->subscription_expires_at->format('M d, Y')]);
+        }
+
+        // Check if user is trying to buy the wrong plan for their role
+        if (($user->isTenant() && $plan !== 'tenant_pro') || ($user->isOwner() && $plan !== 'owner_pro')) {
+            return redirect()->route('subscriptions.index')
+                ->withErrors(['error' => 'This plan is not available for your account type']);
         }
 
         $planDetails = $this->getPlanDetails($plan);

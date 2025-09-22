@@ -62,11 +62,14 @@ class DashboardController extends Controller
                 ->orderBy('created_at', 'desc')
                 ->paginate(10);
 
-            $recentMessages = Message::where('owner_id', $user->id)
-                ->with(['tenant', 'property'])
-                ->orderBy('created_at', 'desc')
-                ->limit(10)
-                ->get();
+            $recentMessages = Message::where(function($query) use ($user) {
+                $query->where('sender_id', $user->id)
+                      ->orWhere('receiver_id', $user->id);
+            })
+            ->with(['property', 'sender', 'receiver'])
+            ->orderBy('created_at', 'desc')
+            ->limit(10)
+            ->get();
 
             return view('dashboard.index', compact('stats', 'properties', 'recentMessages'));
         } else {
@@ -75,8 +78,8 @@ class DashboardController extends Controller
                 ->orderBy('created_at', 'desc')
                 ->paginate(10);
 
-            $sentMessages = $user->sentMessages()
-                ->with(['owner', 'property'])
+            $sentMessages = Message::where('sender_id', $user->id)
+                ->with(['property', 'sender', 'receiver'])
                 ->orderBy('created_at', 'desc')
                 ->limit(10)
                 ->get();
@@ -120,19 +123,59 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
         
-        if ($user->isOwner()) {
-            $messages = Message::where('owner_id', $user->id)
-                ->with(['tenant', 'property'])
-                ->orderBy('created_at', 'desc')
-                ->paginate(20);
-        } else {
-            $messages = $user->sentMessages()
-                ->with(['owner', 'property'])
-                ->orderBy('created_at', 'desc')
-                ->paginate(20);
+        // Get all conversations for this user using new structure
+        $messages = Message::where(function($query) use ($user) {
+            $query->where('sender_id', $user->id)
+                  ->orWhere('receiver_id', $user->id);
+        })
+        ->with(['property', 'sender', 'receiver'])
+        ->orderBy('created_at', 'desc')
+        ->get()
+        ->groupBy('property_id');
+
+        // Transform the grouped messages into conversation format
+        $conversations = [];
+        foreach ($messages as $propertyId => $propertyMessages) {
+            $latestMessage = $propertyMessages->first();
+            
+            // Skip if no latest message or property
+            if (!$latestMessage || !$latestMessage->property) {
+                continue;
+            }
+            
+            $property = $latestMessage->property;
+            
+            // Get the other user (not the current user)
+            $otherUser = null;
+            if ($latestMessage->sender_id === $user->id) {
+                // Current user sent this message, so other user is the receiver
+                $otherUser = $latestMessage->receiver;
+            } else {
+                // Current user received this message, so other user is the sender
+                $otherUser = $latestMessage->sender;
+            }
+            
+            // Skip if we can't determine the other user
+            if (!$otherUser) {
+                continue;
+            }
+            
+            $unreadCount = $propertyMessages->where('is_read', false)
+                ->where('receiver_id', $user->id)
+                ->count();
+            
+            $conversations[$propertyId] = [
+                'property' => $property,
+                'tenant' => $otherUser->isTenant() ? $otherUser : null,
+                'owner' => $otherUser->isOwner() ? $otherUser : null,
+                'latest_message' => $latestMessage,
+                'total_messages' => $propertyMessages->count(),
+                'unread_count' => $unreadCount,
+                'conversation_id' => $propertyId, // Use property ID for simplicity
+            ];
         }
 
-        return view('dashboard.messages', compact('messages'));
+        return view('dashboard.messages', ['messages' => $conversations]);
     }
 
     /**

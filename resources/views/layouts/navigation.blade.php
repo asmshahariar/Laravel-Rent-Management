@@ -12,29 +12,78 @@
 
                 <!-- Navigation Links -->
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link :href="route('home')" :active="request()->routeIs('home')">
-                        {{ __('Home') }}
-                    </x-nav-link>
-                    <x-nav-link :href="route('properties.index')" :active="request()->routeIs('properties.*')">
-                        {{ __('Properties') }}
-                    </x-nav-link>
-                    <x-nav-link :href="route('about')" :active="request()->routeIs('about')">
-                        {{ __('About') }}
-                    </x-nav-link>
-                    <x-nav-link :href="route('contact')" :active="request()->routeIs('contact')">
-                        {{ __('Contact') }}
-                    </x-nav-link>
-                    @auth
-                        <x-nav-link :href="route('dashboard.index')" :active="request()->routeIs('dashboard.*')">
-                            {{ __('Dashboard') }}
+                        <x-nav-link :href="route('home')" :active="request()->routeIs('home')">
+                            {{ __('Home') }}
                         </x-nav-link>
-                    @endauth
+                        <x-nav-link :href="route('properties.index')" :active="request()->routeIs('properties.*')">
+                            {{ __('Properties') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('about')" :active="request()->routeIs('about')">
+                            {{ __('About') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('contact')" :active="request()->routeIs('contact')">
+                            {{ __('Contact') }}
+                        </x-nav-link>
+                        @auth
+                            <x-nav-link :href="route('dashboard.index')" :active="request()->routeIs('dashboard.*')">
+                                {{ __('Dashboard') }}
+                            </x-nav-link>
+                        @endauth
                 </div>
             </div>
 
             <!-- Settings Dropdown -->
             <div class="hidden sm:flex sm:items-center sm:ms-6">
                 @auth
+                    <!-- Notifications -->
+                    <div class="relative me-4">
+                        <div class="relative group">
+                            <button onclick="toggleNotificationDropdown()" class="relative p-3 text-gray-600 hover:text-gray-900 focus:outline-none focus:text-gray-900 transition-all duration-200 ease-in-out rounded-full hover:bg-gray-100 hover:shadow-md">
+                                <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-5 5v-5zM4.828 7l2.586 2.586a2 2 0 002.828 0L12.828 7H4.828zM4 7h8l-2 2H6l-2-2z"></path>
+                                </svg>
+                                @php
+                                    $unreadCount = Auth::user()->unreadNotifications()->count();
+                                @endphp
+                                @if($unreadCount > 0)
+                                    <span class="notification-badge absolute -top-1 -right-1 bg-gradient-to-r from-red-500 to-red-600 text-white text-xs rounded-full h-6 w-6 flex items-center justify-center shadow-lg animate-bounce">
+                                        {{ $unreadCount > 9 ? '9+' : $unreadCount }}
+                                    </span>
+                                @endif
+                            </button>
+                            
+                            <!-- Notification Dropdown -->
+                            <div id="notificationDropdown" class="hidden absolute right-0 mt-3 w-96 bg-white rounded-xl shadow-2xl border border-gray-100 z-50 transform transition-all duration-200 ease-in-out">
+                                <div class="p-5 border-b border-gray-100 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-t-xl">
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center space-x-2">
+                                            <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                                                <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-5 5v-5zM4.828 7l2.586 2.586a2 2 0 002.828 0L12.828 7H4.828zM4 7h8l-2 2H6l-2-2z"></path>
+                                                </svg>
+                                            </div>
+                                            <h3 class="text-lg font-bold text-gray-900">Notifications</h3>
+                                        </div>
+                                        <button onclick="markAllAsRead()" class="px-3 py-1 text-sm text-blue-600 hover:text-blue-800 hover:bg-blue-100 rounded-full transition-colors duration-200">
+                                            Mark all read
+                                        </button>
+                                    </div>
+                                </div>
+                                <div id="notificationList" class="max-h-96 overflow-y-auto">
+                                    <!-- Notifications will be loaded here -->
+                                </div>
+                                <div class="p-4 border-t border-gray-100 bg-gray-50 rounded-b-xl text-center">
+                                    <a href="{{ route('chat.index') }}" class="inline-flex items-center px-4 py-2 text-sm font-medium text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-colors duration-200">
+                                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                                        </svg>
+                                        Open Chat
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <x-dropdown align="right" width="48">
                         <x-slot name="trigger">
                             <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
@@ -77,8 +126,8 @@
                     </x-dropdown>
                 @else
                     <div class="flex items-center space-x-4">
-                        <a href="{{ route('login') }}" class="text-gray-600 hover:text-gray-900 font-medium">Login</a>
-                        <a href="{{ route('register') }}" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 font-medium">Register</a>
+                        <a href="{{ route('login') }}" class="text-gray-600 hover:text-gray-900 font-medium">{{ __('Login') }}</a>
+                        <a href="{{ route('register') }}" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 font-medium">{{ __('Register') }}</a>
                     </div>
                 @endauth
             </div>
@@ -125,6 +174,7 @@
                     <div class="font-medium text-sm text-gray-500">{{ Auth::user()->email }}</div>
                 </div>
 
+
                 <div class="mt-3 space-y-1">
                     <x-responsive-nav-link :href="route('profile.edit')">
                         {{ __('Profile') }}
@@ -160,5 +210,12 @@
                 </div>
             </div>
         @endauth
+    </div>
+    
+    <!-- Header Ad -->
+    <div class="bg-gray-50 border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
+            <x-ad-display placement="header" />
+        </div>
     </div>
 </nav>

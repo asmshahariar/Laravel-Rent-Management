@@ -12,7 +12,7 @@ class HomeController extends Controller
      */
     public function index()
     {
-        // Get featured properties
+        // Get featured properties (fallback to all approved if no featured)
         $featuredProperties = Property::approved()
             ->available()
             ->featured()
@@ -20,6 +20,16 @@ class HomeController extends Controller
             ->orderBy('created_at', 'desc')
             ->limit(6)
             ->get();
+            
+        // If no featured properties, show recent approved properties
+        if ($featuredProperties->isEmpty()) {
+            $featuredProperties = Property::approved()
+                ->available()
+                ->with('owner')
+                ->orderBy('created_at', 'desc')
+                ->limit(6)
+                ->get();
+        }
 
         // Get latest properties
         $latestProperties = Property::approved()

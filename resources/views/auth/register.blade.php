@@ -79,6 +79,6 @@
 
     <!-- Banner Ad -->
     <div class="mt-8">
-        <x-ads placement="banner" size="medium" />
+        <x-ad-display placement="header" />
     </div>
 </x-guest-layout>

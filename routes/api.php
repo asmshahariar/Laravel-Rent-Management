@@ -65,4 +65,26 @@ Route::middleware('auth:sanctum')->prefix('v1')->group(function () {
     Route::post('/subscriptions', [SubscriptionController::class, 'subscribe']);
     Route::post('/subscriptions/cancel', [SubscriptionController::class, 'cancel']);
     Route::get('/payments', [SubscriptionController::class, 'payments']);
+    
+    // Notification routes
+    Route::get('/notifications/unread-count', function () {
+        $count = auth()->user()->unreadNotifications()->count();
+        return response()->json(['success' => true, 'count' => $count]);
+    });
+    
+    Route::get('/notifications', function () {
+        $notifications = auth()->user()->notifications()->latest()->take(10)->get();
+        return response()->json(['success' => true, 'notifications' => $notifications]);
+    });
+    
+    Route::post('/notifications/{notification}/read', function ($notification) {
+        $notification = auth()->user()->notifications()->findOrFail($notification);
+        $notification->markAsRead();
+        return response()->json(['success' => true]);
+    });
+    
+    Route::post('/notifications/mark-all-read', function () {
+        auth()->user()->unreadNotifications()->update(['read_at' => now()]);
+        return response()->json(['success' => true]);
+    });
 });

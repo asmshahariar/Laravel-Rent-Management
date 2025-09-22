@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Carbon\Carbon;
+use Illuminate\Support\Facades\Storage;
 
 class Ad extends Model
 {
@@ -13,36 +13,94 @@ class Ad extends Model
     protected $fillable = [
         'title',
         'content',
+        'description',
         'image_url',
+        'image',
         'link_url',
+        'link',
+        'button_text',
         'placement',
         'size',
         'is_active',
+        'status',
         'display_order',
         'click_count',
         'view_count',
+        'views',
+        'clicks',
+        'cost_per_click',
+        'cost_per_view',
         'starts_at',
         'ends_at',
+        'start_date',
+        'end_date',
+        'advertiser_name',
+        'advertiser_email',
+        'advertiser_phone',
     ];
 
     protected $casts = [
-        'is_active' => 'boolean',
         'starts_at' => 'datetime',
         'ends_at' => 'datetime',
+        'start_date' => 'date',
+        'end_date' => 'date',
+        'cost_per_click' => 'decimal:2',
+        'cost_per_view' => 'decimal:2',
     ];
 
-    // Scopes
+    public function getImageUrlAttribute()
+    {
+        if ($this->image) {
+            return Storage::url($this->image);
+        } elseif ($this->image_url) {
+            return $this->image_url;
+        }
+        return null;
+    }
+
+    public function isActive()
+    {
+        if ($this->status) {
+            return $this->status === 'active';
+        }
+        return $this->is_active === true;
+    }
+
+    public function isPending()
+    {
+        if ($this->status) {
+            return $this->status === 'pending';
+        }
+        return $this->is_active === false;
+    }
+
+    public function isInactive()
+    {
+        if ($this->status) {
+            return $this->status === 'inactive';
+        }
+        return $this->is_active === false;
+    }
+
+    public function isExpired()
+    {
+        return $this->end_date && $this->end_date->isPast();
+    }
+
     public function scopeActive($query)
     {
-        return $query->where('is_active', true)
-                    ->where(function ($q) {
-                        $q->whereNull('starts_at')
-                          ->orWhere('starts_at', '<=', now());
-                    })
-                    ->where(function ($q) {
-                        $q->whereNull('ends_at')
-                          ->orWhere('ends_at', '>=', now());
-                    });
+        return $query->where(function($q) {
+            $q->where('status', 'active')
+              ->orWhere('is_active', true);
+        });
+    }
+
+    public function scopePending($query)
+    {
+        return $query->where(function($q) {
+            $q->where('status', 'pending')
+              ->orWhere('is_active', false);
+        });
     }
 
     public function scopeByPlacement($query, $placement)
@@ -57,57 +115,6 @@ class Ad extends Model
 
     public function scopeOrdered($query)
     {
-        return $query->orderBy('display_order')->orderBy('created_at', 'desc');
-    }
-
-    // Accessors
-    public function getIsCurrentlyActiveAttribute(): bool
-    {
-        if (!$this->is_active) {
-            return false;
-        }
-
-        $now = now();
-        
-        if ($this->starts_at && $this->starts_at->gt($now)) {
-            return false;
-        }
-
-        if ($this->ends_at && $this->ends_at->lt($now)) {
-            return false;
-        }
-
-        return true;
-    }
-
-    public function getFormattedStartsAtAttribute(): ?string
-    {
-        return $this->starts_at ? $this->starts_at->format('M d, Y H:i') : null;
-    }
-
-    public function getFormattedEndsAtAttribute(): ?string
-    {
-        return $this->ends_at ? $this->ends_at->format('M d, Y H:i') : null;
-    }
-
-    // Methods
-    public function incrementViewCount(): void
-    {
-        $this->increment('view_count');
-    }
-
-    public function incrementClickCount(): void
-    {
-        $this->increment('click_count');
-    }
-
-    public function isExpired(): bool
-    {
-        return $this->ends_at && $this->ends_at->lt(now());
-    }
-
-    public function isScheduled(): bool
-    {
-        return $this->starts_at && $this->starts_at->gt(now());
+        return $query->orderBy('display_order', 'asc')->orderBy('created_at', 'desc');
     }
 }
