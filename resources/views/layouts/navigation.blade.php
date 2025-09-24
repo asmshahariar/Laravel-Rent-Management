@@ -132,8 +132,28 @@
                 @endauth
             </div>
 
-            <!-- Hamburger -->
-            <div class="-me-2 flex items-center sm:hidden">
+            <!-- Mobile Menu Icons -->
+            <div class="-me-2 flex items-center space-x-2 sm:hidden">
+                @auth
+                    <!-- Mobile Message Icon -->
+                    <div class="relative">
+                        <a href="{{ route('chat.index') }}" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500 transition duration-150 ease-in-out">
+                            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                            </svg>
+                            @php
+                                $unreadMessages = Auth::user()->receivedMessages()->where('is_read', false)->count();
+                            @endphp
+                            @if($unreadMessages > 0)
+                                <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                                    {{ $unreadMessages > 9 ? '9+' : $unreadMessages }}
+                                </span>
+                            @endif
+                        </a>
+                    </div>
+                @endauth
+                
+                <!-- Hamburger Menu -->
                 <button @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500 transition duration-150 ease-in-out">
                     <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                         <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
@@ -162,6 +182,17 @@
             @auth
                 <x-responsive-nav-link :href="route('dashboard.index')" :active="request()->routeIs('dashboard.*')">
                     {{ __('Dashboard') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('chat.index')" :active="request()->routeIs('chat.*')">
+                    {{ __('Messages') }}
+                    @php
+                        $unreadMessages = Auth::user()->receivedMessages()->where('is_read', false)->count();
+                    @endphp
+                    @if($unreadMessages > 0)
+                        <span class="ml-2 bg-red-500 text-white text-xs rounded-full px-2 py-1">
+                            {{ $unreadMessages > 9 ? '9+' : $unreadMessages }}
+                        </span>
+                    @endif
                 </x-responsive-nav-link>
             @endauth
         </div>

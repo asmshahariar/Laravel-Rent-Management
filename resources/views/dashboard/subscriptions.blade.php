@@ -57,8 +57,19 @@
                         <p class="mt-1 text-lg font-semibold text-gray-900">{{ ucfirst($subscription->payment_method) }}</p>
                     </div>
                     <div>
-                        <h3 class="text-sm font-medium text-gray-500 uppercase tracking-wider">Transaction ID</h3>
-                        <p class="mt-1 text-lg font-semibold text-gray-900">{{ $subscription->transaction_id }}</p>
+                        @php
+                            $payment = $subscription->payments()->latest()->first();
+                            $manualTransactionId = $payment && $payment->gateway_transaction_id && !str_starts_with($payment->gateway_transaction_id, 'manual_approval_') ? $payment->gateway_transaction_id : null;
+                        @endphp
+                        
+                        @if($manualTransactionId)
+                            <h3 class="text-sm font-medium text-gray-500 uppercase tracking-wider">Your Transaction ID</h3>
+                            <p class="mt-1 text-lg font-semibold text-blue-600">{{ $manualTransactionId }}</p>
+                            <p class="text-xs text-gray-500 mt-1">System ID: {{ $subscription->transaction_id }}</p>
+                        @else
+                            <h3 class="text-sm font-medium text-gray-500 uppercase tracking-wider">Transaction ID</h3>
+                            <p class="mt-1 text-lg font-semibold text-gray-900">{{ $subscription->transaction_id }}</p>
+                        @endif
                     </div>
                 </div>
 

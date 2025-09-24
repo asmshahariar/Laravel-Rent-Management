@@ -201,9 +201,34 @@ public function store(Request $request)
      */
     private function processBkashPayment(Payment $payment)
     {
-        // This would integrate with bKash
-        // For now, redirect to a payment form
-        return view('payments.bkash', compact('payment'));
+        try {
+            // Check if bKash credentials are configured
+            if (empty(config('payments.bkash.app_key')) || empty(config('payments.bkash.app_secret'))) {
+                \Log::info('bKash credentials not configured, falling back to manual payment');
+                return view('payments.bkash', compact('payment'));
+            }
+
+            $bkashService = new \App\Services\BkashPaymentService();
+            $paymentData = $bkashService->createPayment($payment->amount);
+            
+            if ($paymentData && isset($paymentData['paymentID'])) {
+                // Store payment ID for later verification
+                $payment->update([
+                    'gateway_transaction_id' => $paymentData['paymentID'],
+                    'gateway_response' => $paymentData,
+                ]);
+                
+                // Redirect to bKash payment page
+                return redirect($paymentData['bkashURL']);
+            }
+            
+            throw new Exception('Failed to create bKash payment');
+        } catch (Exception $e) {
+            \Log::error('bKash payment error: ' . $e->getMessage());
+            \Log::info('Falling back to manual bKash payment');
+            // Fallback to manual payment if API fails
+            return view('payments.bkash', compact('payment'));
+        }
     }
 
     /**
@@ -211,9 +236,35 @@ public function store(Request $request)
      */
     private function processNagadPayment(Payment $payment)
     {
-        // This would integrate with Nagad
-        // For now, redirect to a payment form
-        return view('payments.nagad', compact('payment'));
+        try {
+            // Check if Nagad credentials are configured
+            if (empty(config('payments.nagad.merchant_id')) || empty(config('payments.nagad.merchant_private_key'))) {
+                \Log::info('Nagad credentials not configured, falling back to manual payment');
+                return view('payments.nagad', compact('payment'));
+            }
+
+            $nagadService = new \App\Services\NagadPaymentService();
+            $orderId = 'ORDER_' . $payment->id . '_' . time();
+            $paymentData = $nagadService->createPayment($payment->amount, $orderId);
+            
+            if ($paymentData && isset($paymentData['data']['callBackUrl'])) {
+                // Store order ID for later verification
+                $payment->update([
+                    'gateway_transaction_id' => $orderId,
+                    'gateway_response' => $paymentData,
+                ]);
+                
+                // Redirect to Nagad payment page
+                return redirect($paymentData['data']['callBackUrl']);
+            }
+            
+            throw new Exception('Failed to create Nagad payment');
+        } catch (Exception $e) {
+            \Log::error('Nagad payment error: ' . $e->getMessage());
+            \Log::info('Falling back to manual Nagad payment');
+            // Fallback to manual payment if API fails
+            return view('payments.nagad', compact('payment'));
+        }
     }
 
     /**
@@ -328,7 +379,7 @@ public function store(Request $request)
         $plans = [
             'tenant_pro' => [
                 'name' => 'Tenant Pro',
-                'price' => 299,
+                'price' => 100,
                 'duration' => 'monthly',
             ],
             'owner_pro' => [
@@ -339,5 +390,124 @@ public function store(Request $request)
         ];
 
         return $plans[$plan] ?? [];
+    }
+
+    /**
+     * Handle bKash payment callback
+     */
+    public function bkashCallback(Request $request)
+    {
+        try {
+            $paymentID = $request->get('paymentID');
+            $status = $request->get('status');
+            
+            if (!$paymentID) {
+                return redirect()->route('subscriptions.index')
+                    ->withErrors(['error' => 'Invalid payment callback']);
+            }
+
+            $payment = Payment::where('gateway_transaction_id', $paymentID)->first();
+            
+            if (!$payment) {
+                return redirect()->route('subscriptions.index')
+                    ->withErrors(['error' => 'Payment not found']);
+            }
+
+            if ($status === 'success') {
+                $bkashService = new \App\Services\BkashPaymentService();
+                $paymentResult = $bkashService->executePayment($paymentID);
+                
+                if ($paymentResult && $paymentResult['statusCode'] === '0000') {
+                    // Payment successful
+                    $payment->update([
+                        'status' => 'completed',
+                        'gateway_response' => array_merge($payment->gateway_response ?? [], $paymentResult),
+                    ]);
+
+                    $payment->subscription->update(['status' => 'completed']);
+                    
+                    // Update user subscription status
+                    $user = $payment->user;
+                    $user->update([
+                        'subscription_status' => 'pro',
+                        'subscription_expires_at' => $payment->subscription->expires_at,
+                    ]);
+
+                    return redirect()->route('dashboard.index')
+                        ->with('success', 'Payment completed successfully! Your subscription has been activated.');
+                }
+            }
+
+            // Payment failed
+            $payment->update(['status' => 'failed']);
+            
+            return redirect()->route('subscriptions.index')
+                ->withErrors(['error' => 'Payment failed. Please try again.']);
+                
+        } catch (Exception $e) {
+            \Log::error('bKash callback error: ' . $e->getMessage());
+            return redirect()->route('subscriptions.index')
+                ->withErrors(['error' => 'Payment processing error. Please contact support.']);
+        }
+    }
+
+    /**
+     * Handle Nagad payment callback
+     */
+    public function nagadCallback(Request $request)
+    {
+        try {
+            $paymentRefId = $request->get('paymentRefId');
+            $orderId = $request->get('orderId');
+            $status = $request->get('status');
+            
+            if (!$paymentRefId || !$orderId) {
+                return redirect()->route('subscriptions.index')
+                    ->withErrors(['error' => 'Invalid payment callback']);
+            }
+
+            $payment = Payment::where('gateway_transaction_id', $orderId)->first();
+            
+            if (!$payment) {
+                return redirect()->route('subscriptions.index')
+                    ->withErrors(['error' => 'Payment not found']);
+            }
+
+            if ($status === 'Success') {
+                $nagadService = new \App\Services\NagadPaymentService();
+                $paymentResult = $nagadService->completePayment($paymentRefId, $orderId);
+                
+                if ($paymentResult && $paymentResult['status'] === 'Success') {
+                    // Payment successful
+                    $payment->update([
+                        'status' => 'completed',
+                        'gateway_response' => array_merge($payment->gateway_response ?? [], $paymentResult),
+                    ]);
+
+                    $payment->subscription->update(['status' => 'completed']);
+                    
+                    // Update user subscription status
+                    $user = $payment->user;
+                    $user->update([
+                        'subscription_status' => 'pro',
+                        'subscription_expires_at' => $payment->subscription->expires_at,
+                    ]);
+
+                    return redirect()->route('dashboard.index')
+                        ->with('success', 'Payment completed successfully! Your subscription has been activated.');
+                }
+            }
+
+            // Payment failed
+            $payment->update(['status' => 'failed']);
+            
+            return redirect()->route('subscriptions.index')
+                ->withErrors(['error' => 'Payment failed. Please try again.']);
+                
+        } catch (Exception $e) {
+            \Log::error('Nagad callback error: ' . $e->getMessage());
+            return redirect()->route('subscriptions.index')
+                ->withErrors(['error' => 'Payment processing error. Please contact support.']);
+        }
     }
 }

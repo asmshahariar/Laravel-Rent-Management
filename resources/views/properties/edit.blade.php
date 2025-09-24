@@ -84,8 +84,106 @@
                     
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">City *</label>
-                        <input type="text" name="city" value="{{ old('city', $property->city) }}" required
-                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <select name="city" required
+                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 bg-white">
+                            <option value="">Select City</option>
+                            
+                            <!-- Dhaka Division -->
+                            <optgroup label="Dhaka Division">
+                                <option value="Dhaka" {{ old('city', $property->city) == 'Dhaka' ? 'selected' : '' }}>Dhaka</option>
+                                <option value="Gazipur" {{ old('city', $property->city) == 'Gazipur' ? 'selected' : '' }}>Gazipur</option>
+                                <option value="Narayanganj" {{ old('city', $property->city) == 'Narayanganj' ? 'selected' : '' }}>Narayanganj</option>
+                                <option value="Tangail" {{ old('city', $property->city) == 'Tangail' ? 'selected' : '' }}>Tangail</option>
+                                <option value="Kishoreganj" {{ old('city', $property->city) == 'Kishoreganj' ? 'selected' : '' }}>Kishoreganj</option>
+                                <option value="Manikganj" {{ old('city', $property->city) == 'Manikganj' ? 'selected' : '' }}>Manikganj</option>
+                                <option value="Munshiganj" {{ old('city', $property->city) == 'Munshiganj' ? 'selected' : '' }}>Munshiganj</option>
+                                <option value="Narsingdi" {{ old('city', $property->city) == 'Narsingdi' ? 'selected' : '' }}>Narsingdi</option>
+                                <option value="Rajbari" {{ old('city', $property->city) == 'Rajbari' ? 'selected' : '' }}>Rajbari</option>
+                                <option value="Shariatpur" {{ old('city', $property->city) == 'Shariatpur' ? 'selected' : '' }}>Shariatpur</option>
+                                <option value="Faridpur" {{ old('city', $property->city) == 'Faridpur' ? 'selected' : '' }}>Faridpur</option>
+                                <option value="Gopalganj" {{ old('city', $property->city) == 'Gopalganj' ? 'selected' : '' }}>Gopalganj</option>
+                                <option value="Madaripur" {{ old('city', $property->city) == 'Madaripur' ? 'selected' : '' }}>Madaripur</option>
+                            </optgroup>
+                            
+                            <!-- Chittagong Division -->
+                            <optgroup label="Chittagong Division">
+                                <option value="Chittagong" {{ old('city', $property->city) == 'Chittagong' ? 'selected' : '' }}>Chittagong</option>
+                                <option value="Cox's Bazar" {{ old('city', $property->city) == "Cox's Bazar" ? 'selected' : '' }}>Cox's Bazar</option>
+                                <option value="Bandarban" {{ old('city', $property->city) == 'Bandarban' ? 'selected' : '' }}>Bandarban</option>
+                                <option value="Rangamati" {{ old('city', $property->city) == 'Rangamati' ? 'selected' : '' }}>Rangamati</option>
+                                <option value="Khagrachhari" {{ old('city', $property->city) == 'Khagrachhari' ? 'selected' : '' }}>Khagrachhari</option>
+                                <option value="Feni" {{ old('city', $property->city) == 'Feni' ? 'selected' : '' }}>Feni</option>
+                                <option value="Lakshmipur" {{ old('city', $property->city) == 'Lakshmipur' ? 'selected' : '' }}>Lakshmipur</option>
+                                <option value="Noakhali" {{ old('city', $property->city) == 'Noakhali' ? 'selected' : '' }}>Noakhali</option>
+                                <option value="Chandpur" {{ old('city', $property->city) == 'Chandpur' ? 'selected' : '' }}>Chandpur</option>
+                                <option value="Comilla" {{ old('city', $property->city) == 'Comilla' ? 'selected' : '' }}>Comilla</option>
+                                <option value="Brahmanbaria" {{ old('city', $property->city) == 'Brahmanbaria' ? 'selected' : '' }}>Brahmanbaria</option>
+                            </optgroup>
+                            
+                            <!-- Sylhet Division -->
+                            <optgroup label="Sylhet Division">
+                                <option value="Sylhet" {{ old('city', $property->city) == 'Sylhet' ? 'selected' : '' }}>Sylhet</option>
+                                <option value="Moulvibazar" {{ old('city', $property->city) == 'Moulvibazar' ? 'selected' : '' }}>Moulvibazar</option>
+                                <option value="Habiganj" {{ old('city', $property->city) == 'Habiganj' ? 'selected' : '' }}>Habiganj</option>
+                                <option value="Sunamganj" {{ old('city', $property->city) == 'Sunamganj' ? 'selected' : '' }}>Sunamganj</option>
+                            </optgroup>
+                            
+                            <!-- Rajshahi Division -->
+                            <optgroup label="Rajshahi Division">
+                                <option value="Rajshahi" {{ old('city', $property->city) == 'Rajshahi' ? 'selected' : '' }}>Rajshahi</option>
+                                <option value="Bogra" {{ old('city', $property->city) == 'Bogra' ? 'selected' : '' }}>Bogra</option>
+                                <option value="Pabna" {{ old('city', $property->city) == 'Pabna' ? 'selected' : '' }}>Pabna</option>
+                                <option value="Sirajganj" {{ old('city', $property->city) == 'Sirajganj' ? 'selected' : '' }}>Sirajganj</option>
+                                <option value="Natore" {{ old('city', $property->city) == 'Natore' ? 'selected' : '' }}>Natore</option>
+                                <option value="Naogaon" {{ old('city', $property->city) == 'Naogaon' ? 'selected' : '' }}>Naogaon</option>
+                                <option value="Chapai Nawabganj" {{ old('city', $property->city) == 'Chapai Nawabganj' ? 'selected' : '' }}>Chapai Nawabganj</option>
+                                <option value="Joypurhat" {{ old('city', $property->city) == 'Joypurhat' ? 'selected' : '' }}>Joypurhat</option>
+                            </optgroup>
+                            
+                            <!-- Khulna Division -->
+                            <optgroup label="Khulna Division">
+                                <option value="Khulna" {{ old('city', $property->city) == 'Khulna' ? 'selected' : '' }}>Khulna</option>
+                                <option value="Jessore" {{ old('city', $property->city) == 'Jessore' ? 'selected' : '' }}>Jessore</option>
+                                <option value="Jhenaidah" {{ old('city', $property->city) == 'Jhenaidah' ? 'selected' : '' }}>Jhenaidah</option>
+                                <option value="Magura" {{ old('city', $property->city) == 'Magura' ? 'selected' : '' }}>Magura</option>
+                                <option value="Narail" {{ old('city', $property->city) == 'Narail' ? 'selected' : '' }}>Narail</option>
+                                <option value="Bagerhat" {{ old('city', $property->city) == 'Bagerhat' ? 'selected' : '' }}>Bagerhat</option>
+                                <option value="Satkhira" {{ old('city', $property->city) == 'Satkhira' ? 'selected' : '' }}>Satkhira</option>
+                                <option value="Chuadanga" {{ old('city', $property->city) == 'Chuadanga' ? 'selected' : '' }}>Chuadanga</option>
+                                <option value="Meherpur" {{ old('city', $property->city) == 'Meherpur' ? 'selected' : '' }}>Meherpur</option>
+                                <option value="Kushtia" {{ old('city', $property->city) == 'Kushtia' ? 'selected' : '' }}>Kushtia</option>
+                            </optgroup>
+                            
+                            <!-- Barisal Division -->
+                            <optgroup label="Barisal Division">
+                                <option value="Barisal" {{ old('city', $property->city) == 'Barisal' ? 'selected' : '' }}>Barisal</option>
+                                <option value="Bhola" {{ old('city', $property->city) == 'Bhola' ? 'selected' : '' }}>Bhola</option>
+                                <option value="Patuakhali" {{ old('city', $property->city) == 'Patuakhali' ? 'selected' : '' }}>Patuakhali</option>
+                                <option value="Pirojpur" {{ old('city', $property->city) == 'Pirojpur' ? 'selected' : '' }}>Pirojpur</option>
+                                <option value="Barguna" {{ old('city', $property->city) == 'Barguna' ? 'selected' : '' }}>Barguna</option>
+                                <option value="Jhalokati" {{ old('city', $property->city) == 'Jhalokati' ? 'selected' : '' }}>Jhalokati</option>
+                            </optgroup>
+                            
+                            <!-- Rangpur Division -->
+                            <optgroup label="Rangpur Division">
+                                <option value="Rangpur" {{ old('city', $property->city) == 'Rangpur' ? 'selected' : '' }}>Rangpur</option>
+                                <option value="Dinajpur" {{ old('city', $property->city) == 'Dinajpur' ? 'selected' : '' }}>Dinajpur</option>
+                                <option value="Gaibandha" {{ old('city', $property->city) == 'Gaibandha' ? 'selected' : '' }}>Gaibandha</option>
+                                <option value="Kurigram" {{ old('city', $property->city) == 'Kurigram' ? 'selected' : '' }}>Kurigram</option>
+                                <option value="Lalmonirhat" {{ old('city', $property->city) == 'Lalmonirhat' ? 'selected' : '' }}>Lalmonirhat</option>
+                                <option value="Nilphamari" {{ old('city', $property->city) == 'Nilphamari' ? 'selected' : '' }}>Nilphamari</option>
+                                <option value="Panchagarh" {{ old('city', $property->city) == 'Panchagarh' ? 'selected' : '' }}>Panchagarh</option>
+                                <option value="Thakurgaon" {{ old('city', $property->city) == 'Thakurgaon' ? 'selected' : '' }}>Thakurgaon</option>
+                            </optgroup>
+                            
+                            <!-- Mymensingh Division -->
+                            <optgroup label="Mymensingh Division">
+                                <option value="Mymensingh" {{ old('city', $property->city) == 'Mymensingh' ? 'selected' : '' }}>Mymensingh</option>
+                                <option value="Jamalpur" {{ old('city', $property->city) == 'Jamalpur' ? 'selected' : '' }}>Jamalpur</option>
+                                <option value="Netrokona" {{ old('city', $property->city) == 'Netrokona' ? 'selected' : '' }}>Netrokona</option>
+                                <option value="Sherpur" {{ old('city', $property->city) == 'Sherpur' ? 'selected' : '' }}>Sherpur</option>
+                            </optgroup>
+                        </select>
                         @error('city')
                             <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                         @enderror

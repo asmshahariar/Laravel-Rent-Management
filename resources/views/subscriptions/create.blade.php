@@ -22,7 +22,7 @@
                 @if(request('plan') === 'tenant_pro')
                     <div class="text-center mb-6">
                         <h3 class="text-2xl font-bold text-blue-600">Tenant Pro</h3>
-                        <div class="text-3xl font-bold text-gray-900 mt-2">৳100</div>
+                        <div class="text-3xl font-bold text-gray-900 mt-2">৳{{ $planDetails['price'] ?? '100' }}</div>
                         <div class="text-gray-600">per month</div>
                     </div>
                     
@@ -167,7 +167,7 @@
                             <div class="flex justify-between items-center">
                                 <span class="text-lg font-medium text-gray-900">Total Amount:</span>
                                 <span class="text-2xl font-bold text-blue-600">
-                                    ৳{{ request('plan') === 'tenant_pro' ? '100' : '500' }}
+                                    ৳{{ $planDetails['price'] ?? (request('plan') === 'tenant_pro' ? '100' : '999') }}
                                 </span>
                             </div>
                         </div>

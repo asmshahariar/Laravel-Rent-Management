@@ -1,22 +1,22 @@
 <x-app-layout>
     <x-slot name="title">Admin - Payment Details</x-slot>
     
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
         <!-- Header -->
-        <div class="mb-8">
-            <div class="flex items-center justify-between">
+        <div class="mb-6 sm:mb-8">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-4 sm:space-y-0">
                 <div>
-                    <h1 class="text-3xl font-bold text-gray-900">Payment Details</h1>
-                    <p class="text-gray-600 mt-2">Payment #{{ $payment->id }}</p>
+                    <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Payment Details</h1>
+                    <p class="text-gray-600 mt-1 sm:mt-2 text-sm sm:text-base">Payment #{{ $payment->id }}</p>
                 </div>
-                <div class="flex space-x-4">
-                    <a href="{{ route('admin.payments.index') }}" class="bg-gray-600 text-white px-6 py-3 rounded-md hover:bg-gray-700 transition duration-200">
+                <div class="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-4">
+                    <a href="{{ route('admin.payments.index') }}" class="bg-gray-600 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-md hover:bg-gray-700 transition duration-200 text-center text-sm sm:text-base">
                         Back to Payments
                     </a>
                     @if($payment->status === 'pending')
                         <form method="POST" action="{{ route('admin.payments.approve', $payment) }}" class="inline" onsubmit="return confirm('Approve this payment and upgrade user to Pro plan?')">
                             @csrf
-                            <button type="submit" class="bg-green-600 text-white px-6 py-3 rounded-md hover:bg-green-700 transition duration-200">
+                            <button type="submit" class="w-full sm:w-auto bg-green-600 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-md hover:bg-green-700 transition duration-200 text-sm sm:text-base">
                                 Approve Payment
                             </button>
                         </form>
@@ -25,13 +25,13 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
             <!-- Payment Information -->
-            <div class="lg:col-span-2 space-y-6">
+            <div class="lg:col-span-2 space-y-4 sm:space-y-6">
                 <!-- Payment Status Card -->
-                <div class="bg-white rounded-lg shadow-md p-6">
-                    <div class="flex items-center justify-between mb-4">
-                        <h2 class="text-xl font-semibold text-gray-900">Payment Status</h2>
+                <div class="bg-white rounded-lg shadow-md p-4 sm:p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 space-y-2 sm:space-y-0">
+                        <h2 class="text-lg sm:text-xl font-semibold text-gray-900">Payment Status</h2>
                         @if($payment->status === 'completed')
                             <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
                                 <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
@@ -56,7 +56,7 @@
                         @endif
                     </div>
                     
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1">Payment ID</label>
                             <p class="text-lg font-semibold text-gray-900">#{{ $payment->id }}</p>
@@ -88,11 +88,11 @@
 
                 <!-- Manual Transaction Details (for bKash/Nagad) -->
                 @if($payment->payment_method === 'bkash' || $payment->payment_method === 'nagad')
-                <div class="bg-white rounded-lg shadow-md p-6">
-                    <h2 class="text-xl font-semibold text-gray-900 mb-4">Manual Transaction Details</h2>
+                <div class="bg-white rounded-lg shadow-md p-4 sm:p-6">
+                    <h2 class="text-lg sm:text-xl font-semibold text-gray-900 mb-4">Manual Transaction Details</h2>
                     
                     @if($payment->gateway_response && isset($payment->gateway_response['manual_transaction_id']))
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-1">Manual Transaction ID</label>
                                 <p class="text-lg font-semibold text-gray-900 font-mono">{{ $payment->gateway_response['manual_transaction_id'] }}</p>
@@ -134,10 +134,10 @@
                 @endif
 
                 <!-- User Information -->
-                <div class="bg-white rounded-lg shadow-md p-6">
-                    <h2 class="text-xl font-semibold text-gray-900 mb-4">User Information</h2>
+                <div class="bg-white rounded-lg shadow-md p-4 sm:p-6">
+                    <h2 class="text-lg sm:text-xl font-semibold text-gray-900 mb-4">User Information</h2>
                     
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1">Name</label>
                             <p class="text-lg font-semibold text-gray-900">{{ $payment->user->name }}</p>
@@ -172,10 +172,10 @@
 
                 <!-- Subscription Information -->
                 @if($payment->subscription)
-                <div class="bg-white rounded-lg shadow-md p-6">
-                    <h2 class="text-xl font-semibold text-gray-900 mb-4">Subscription Information</h2>
+                <div class="bg-white rounded-lg shadow-md p-4 sm:p-6">
+                    <h2 class="text-lg sm:text-xl font-semibold text-gray-900 mb-4">Subscription Information</h2>
                     
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1">Plan Name</label>
                             <p class="text-lg font-semibold text-gray-900">{{ ucfirst(str_replace('_', ' ', $payment->subscription->plan_name)) }}</p>
@@ -201,8 +201,8 @@
                 @endif
 
                 <!-- Notes Section -->
-                <div class="bg-white rounded-lg shadow-md p-6">
-                    <h2 class="text-xl font-semibold text-gray-900 mb-4">Payment Notes</h2>
+                <div class="bg-white rounded-lg shadow-md p-4 sm:p-6">
+                    <h2 class="text-lg sm:text-xl font-semibold text-gray-900 mb-4">Payment Notes</h2>
                     
                     <form method="POST" action="{{ route('admin.payments.update-notes', $payment) }}">
                         @csrf
@@ -218,10 +218,10 @@
             </div>
 
             <!-- Sidebar Actions -->
-            <div class="space-y-6">
+            <div class="space-y-4 sm:space-y-6">
                 <!-- Quick Actions -->
-                <div class="bg-white rounded-lg shadow-md p-6">
-                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
+                <div class="bg-white rounded-lg shadow-md p-4 sm:p-6">
+                    <h3 class="text-base sm:text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
                     
                     <div class="space-y-3">
                         @if($payment->status === 'pending')
@@ -256,8 +256,8 @@
                 </div>
 
                 <!-- Payment History -->
-                <div class="bg-white rounded-lg shadow-md p-6">
-                    <h3 class="text-lg font-semibold text-gray-900 mb-4">User's Payment History</h3>
+                <div class="bg-white rounded-lg shadow-md p-4 sm:p-6">
+                    <h3 class="text-base sm:text-lg font-semibold text-gray-900 mb-4">User's Payment History</h3>
                     
                     @php
                         $userPayments = $payment->user->payments()->latest()->take(5)->get();

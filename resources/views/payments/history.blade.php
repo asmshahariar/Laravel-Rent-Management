@@ -26,9 +26,14 @@
                         @foreach($payments as $payment)
                         <tr class="hover:bg-gray-50">
                             <td class="px-6 py-4 whitespace-nowrap">
-                                <div class="text-sm font-medium text-gray-900">{{ $payment->transaction_id }}</div>
-                                @if($payment->gateway_transaction_id)
-                                    <div class="text-sm text-gray-500">{{ $payment->gateway_transaction_id }}</div>
+                                @if($payment->gateway_transaction_id && !str_starts_with($payment->gateway_transaction_id, 'manual_approval_'))
+                                    <div class="text-sm font-medium text-blue-600">Transaction ID: {{ $payment->gateway_transaction_id }}</div>
+                                    <div class="text-xs text-gray-500">System ID: {{ $payment->transaction_id }}</div>
+                                @else
+                                    <div class="text-sm font-medium text-gray-900">{{ $payment->transaction_id }}</div>
+                                    @if($payment->gateway_transaction_id)
+                                        <div class="text-sm text-gray-500">{{ $payment->gateway_transaction_id }}</div>
+                                    @endif
                                 @endif
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap">

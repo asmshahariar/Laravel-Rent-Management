@@ -45,7 +45,7 @@ class PaymentController extends Controller
     }
 
     /**
-     * Manually approve a payment
+     * Manually approve a payment and make user Pro
      */
     public function approve(Payment $payment)
     {
@@ -62,19 +62,23 @@ class PaymentController extends Controller
             'notes' => 'Manually approved by admin: ' . Auth::user()->name,
         ]);
         
-        // Update subscription status
+        // Make user Pro
+        $user = $payment->user;
+        $user->update([
+            'subscription_status' => 'pro',
+            'subscription_expires_at' => now()->addMonth(), // 1 month Pro status
+        ]);
+        
+        // Update subscription status if exists
         if ($payment->subscription) {
-            $payment->subscription->update(['status' => 'completed']);
-            
-            // Update user subscription status
-            $user = $payment->user;
-            $user->update([
-                'subscription_status' => 'pro',
-                'subscription_expires_at' => $payment->subscription->expires_at,
+            $payment->subscription->update([
+                'status' => 'completed',
+                'starts_at' => now(),
+                'expires_at' => now()->addMonth(),
             ]);
         }
         
-        return back()->with('success', 'Payment approved successfully! User has been upgraded to Pro plan.');
+        return back()->with('success', 'Payment approved! User is now Pro for 1 month.');
     }
 
     /**

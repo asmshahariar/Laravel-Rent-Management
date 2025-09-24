@@ -117,8 +117,11 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                 </svg>
                                 <div>
-                                    <h4 class="text-sm font-medium text-green-800">Pro Active</h4>
-                                    <p class="text-sm text-green-700 mt-1">
+                                    <h4 class="text-sm font-medium text-green-800 font-bold">Tenant Pro Active</h4>
+                                    <p class="text-sm text-green-700 mt-1 font-medium">
+                                        You're enjoying all Pro features
+                                    </p>
+                                    <p class="text-sm text-green-600 mt-1">
                                         Expires {{ Auth::user()->subscription_expires_at->format('M d, Y') }}
                                     </p>
                                 </div>
@@ -383,32 +386,32 @@
         </div>
         @else
         <!-- Pro Active Banner -->
-        <div class="mt-8 bg-gradient-to-r from-green-600 to-emerald-600 rounded-xl shadow-lg p-8 text-white">
+        <div class="mt-8 bg-green-800 rounded-xl shadow-lg p-8" style="background: linear-gradient(135deg, #065f46 0%, #047857 100%);">
             <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between">
                 <div class="mb-6 lg:mb-0">
-                    <h3 class="text-2xl font-bold mb-2">Tenant Pro Active</h3>
-                    <p class="text-green-100 mb-4">You're enjoying all Pro features</p>
+                    <h3 class="text-2xl font-bold mb-2 pro-banner-text">Tenant Pro Active</h3>
+                    <p class="mb-4 font-medium pro-banner-text">You're enjoying all Pro features</p>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                        <div class="flex items-center">
-                            <svg class="h-5 w-5 text-green-300 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <div class="flex items-center pro-banner-text">
+                            <svg class="h-5 w-5 mr-2 pro-banner-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                             </svg>
                             Unlimited favorites
                         </div>
-                        <div class="flex items-center">
-                            <svg class="h-5 w-5 text-green-300 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <div class="flex items-center pro-banner-text">
+                            <svg class="h-5 w-5 mr-2 pro-banner-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                             </svg>
                             Unlimited messages to owners
                         </div>
-                        <div class="flex items-center">
-                            <svg class="h-5 w-5 text-green-300 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <div class="flex items-center pro-banner-text">
+                            <svg class="h-5 w-5 mr-2 pro-banner-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                             </svg>
                             Advanced search filters
                         </div>
-                        <div class="flex items-center">
-                            <svg class="h-5 w-5 text-green-300 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <div class="flex items-center pro-banner-text">
+                            <svg class="h-5 w-5 mr-2 pro-banner-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                             </svg>
                             Early access to new listings
@@ -416,9 +419,9 @@
                     </div>
                 </div>
                 <div class="text-center lg:text-right">
-                    <div class="text-3xl font-bold mb-2">Active</div>
-                    <div class="text-green-100 mb-4">Expires {{ Auth::user()->subscription_expires_at->format('M d, Y') }}</div>
-                    <a href="{{ route('subscriptions.index') }}" class="inline-flex items-center px-6 py-3 bg-white text-green-600 rounded-lg font-semibold hover:bg-gray-100 transition duration-200">
+                    <div class="text-3xl font-bold mb-2 pro-banner-text">Active</div>
+                    <div class="mb-4 font-medium pro-banner-text">Expires {{ Auth::user()->subscription_expires_at->format('M d, Y') }}</div>
+                    <a href="{{ route('subscriptions.index') }}" class="inline-flex items-center px-6 py-3 bg-white text-green-600 rounded-lg font-semibold hover:bg-gray-100 transition duration-200 shadow-lg">
                         Manage Subscription
                         <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
@@ -437,5 +440,17 @@
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+}
+
+/* Ensure Pro banner text is always visible */
+.pro-banner-text {
+    color: #ffffff !important;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.5) !important;
+    font-weight: 600 !important;
+}
+
+.pro-banner-icon {
+    color: #ffffff !important;
+    filter: drop-shadow(1px 1px 1px rgba(0,0,0,0.3));
 }
 </style>

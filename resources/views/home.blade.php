@@ -6,7 +6,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
             <div class="text-center">
                 <h1 class="text-4xl md:text-6xl font-bold mb-6">
-                    Find Your Perfect Home in Sylhet
+                    Find Your Perfect Home
                 </h1>
                 <p class="text-xl md:text-2xl mb-8 text-blue-100">
                     Discover thousands of rental properties from trusted owners
@@ -162,18 +162,18 @@
                             @else
                                 <!-- Free User Upgrade Prompt -->
                                 <div class="border-t border-gray-200 pt-4">
-                                    <div class="bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-200 rounded-lg p-4">
+                                    <div class="bg-gradient-to-r from-green-100 to-emerald-100 border border-green-300 rounded-lg p-4">
                                         <div class="flex items-center justify-between">
                                             <div class="flex items-center">
-                                                <svg class="w-6 h-6 text-blue-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <svg class="w-6 h-6 text-green-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
                                                 </svg>
                                                 <div>
-                                                    <h4 class="text-sm font-medium text-blue-800">Unlock Advanced Search</h4>
-                                                    <p class="text-sm text-blue-700">Get access to advanced filters, price ranges, amenities, and more!</p>
+                                                    <h4 class="text-sm font-bold text-gray-900">Unlock Advanced Search</h4>
+                                                    <p class="text-sm text-gray-700">Get access to advanced filters, price ranges, amenities, and more!</p>
                                                 </div>
                                             </div>
-                                            <a href="{{ route('subscriptions.index') }}" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition duration-200 text-sm font-medium">
+                                            <a href="{{ route('subscriptions.index') }}" class="bg-green-500 text-white px-4 py-2 rounded-md hover:bg-green-600 transition duration-200 text-sm font-medium">
                                                 Upgrade to Pro
                                             </a>
                                         </div>
@@ -183,14 +183,14 @@
                         @else
                             <!-- Guest User Login Prompt -->
                             <div class="border-t border-gray-200 pt-4">
-                                <div class="bg-gradient-to-r from-gray-50 to-blue-50 border border-gray-200 rounded-lg p-4">
+                                <div class="bg-gradient-to-r from-gray-100 to-blue-100 border border-gray-300 rounded-lg p-4">
                                     <div class="flex items-center justify-between">
                                         <div class="flex items-center">
-                                            <svg class="w-6 h-6 text-gray-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <svg class="w-6 h-6 text-gray-700 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
                                             </svg>
                                             <div>
-                                                <h4 class="text-sm font-medium text-gray-800">Sign in for Advanced Search</h4>
+                                                <h4 class="text-sm font-bold text-gray-900">Sign in for Advanced Search</h4>
                                                 <p class="text-sm text-gray-700">Login to access advanced filters and save your searches!</p>
                                             </div>
                                         </div>

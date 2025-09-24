@@ -137,6 +137,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/subscriptions/cancel', [SubscriptionController::class, 'cancel'])->name('subscriptions.cancel');
     Route::match(['get', 'post'], '/subscriptions/callback', [SubscriptionController::class, 'paymentCallback'])->name('subscriptions.callback');
     
+    // Payment gateway callbacks
+    Route::post('/payment/bkash/callback', [SubscriptionController::class, 'bkashCallback'])->name('payment.bkash.callback');
+    Route::post('/payment/nagad/callback', [SubscriptionController::class, 'nagadCallback'])->name('payment.nagad.callback');
+    
     // Payment routes
     Route::post('/properties/{property}/feature', [PaymentController::class, 'featureProperty'])->name('properties.feature');
     Route::get('/payments/history', [PaymentController::class, 'history'])->name('payments.history');
@@ -181,4 +185,19 @@ Route::middleware(['auth', 'verified', 'can:admin'])->group(function () {
     Route::post('/admin/payments/{payment}/approve', [App\Http\Controllers\Admin\PaymentController::class, 'approve'])->name('admin.payments.approve');
     Route::post('/admin/payments/{payment}/reject', [App\Http\Controllers\Admin\PaymentController::class, 'reject'])->name('admin.payments.reject');
     Route::put('/admin/payments/{payment}/notes', [App\Http\Controllers\Admin\PaymentController::class, 'updateNotes'])->name('admin.payments.update-notes');
+    
+    // Admin Subscription Routes
+    Route::get('/admin/subscriptions', [App\Http\Controllers\Admin\SubscriptionController::class, 'index'])->name('admin.subscriptions.index');
+    Route::get('/admin/subscriptions/pending', [App\Http\Controllers\Admin\SubscriptionController::class, 'pending'])->name('admin.subscriptions.pending');
+    Route::get('/admin/subscriptions/{subscription}', [App\Http\Controllers\Admin\SubscriptionController::class, 'show'])->name('admin.subscriptions.show');
+    Route::post('/admin/subscriptions/{subscription}/approve', [App\Http\Controllers\Admin\SubscriptionController::class, 'approve'])->name('admin.subscriptions.approve');
+    Route::post('/admin/subscriptions/{subscription}/reject', [App\Http\Controllers\Admin\SubscriptionController::class, 'reject'])->name('admin.subscriptions.reject');
+    Route::post('/admin/subscriptions/{subscription}/cancel', [App\Http\Controllers\Admin\SubscriptionController::class, 'cancel'])->name('admin.subscriptions.cancel');
+    
+    // Admin Property Routes
+    Route::get('/admin/properties', [App\Http\Controllers\Admin\PropertyController::class, 'index'])->name('admin.properties.index');
+    Route::get('/admin/properties/pending', [App\Http\Controllers\Admin\PropertyController::class, 'pending'])->name('admin.properties.pending');
+    Route::get('/admin/properties/{property}', [App\Http\Controllers\Admin\PropertyController::class, 'show'])->name('admin.properties.show');
+    Route::post('/admin/properties/{property}/approve', [App\Http\Controllers\Admin\PropertyController::class, 'approve'])->name('admin.properties.approve');
+    Route::post('/admin/properties/{property}/reject', [App\Http\Controllers\Admin\PropertyController::class, 'reject'])->name('admin.properties.reject');
 });

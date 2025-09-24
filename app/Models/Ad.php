@@ -52,8 +52,8 @@ class Ad extends Model
     {
         if ($this->image) {
             return Storage::url($this->image);
-        } elseif ($this->image_url) {
-            return $this->image_url;
+        } elseif (isset($this->attributes['image_url']) && $this->attributes['image_url']) {
+            return $this->attributes['image_url'];
         }
         return null;
     }

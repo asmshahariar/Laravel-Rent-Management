@@ -4,7 +4,11 @@
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="mb-8">
             <h1 class="text-3xl font-bold text-gray-900">Payment Details</h1>
-            <p class="text-gray-600 mt-2">Transaction ID: {{ $payment->transaction_id }}</p>
+            @if($payment->gateway_transaction_id && !str_starts_with($payment->gateway_transaction_id, 'manual_approval_'))
+                <p class="text-gray-600 mt-2">Your Transaction ID: <span class="font-semibold text-blue-600">{{ $payment->gateway_transaction_id }}</span></p>
+            @else
+                <p class="text-gray-600 mt-2">Transaction ID: {{ $payment->transaction_id }}</p>
+            @endif
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -13,6 +17,16 @@
                 <h2 class="text-2xl font-bold text-gray-900 mb-6">Payment Information</h2>
                 
                 <div class="space-y-4">
+                    @if($payment->gateway_transaction_id && !str_starts_with($payment->gateway_transaction_id, 'manual_approval_'))
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Your Transaction ID:</span>
+                        <span class="font-semibold text-blue-600">{{ $payment->gateway_transaction_id }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">System Transaction ID:</span>
+                        <span class="font-semibold text-gray-500">{{ $payment->transaction_id }}</span>
+                    </div>
+                    @else
                     <div class="flex justify-between">
                         <span class="text-gray-600">Transaction ID:</span>
                         <span class="font-semibold">{{ $payment->transaction_id }}</span>
@@ -23,6 +37,7 @@
                         <span class="text-gray-600">Gateway Transaction ID:</span>
                         <span class="font-semibold">{{ $payment->gateway_transaction_id }}</span>
                     </div>
+                    @endif
                     @endif
                     
                     <div class="flex justify-between">

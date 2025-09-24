@@ -14,10 +14,6 @@
                 
                 <div class="space-y-4">
                     <div class="flex justify-between">
-                        <span class="text-gray-600">Transaction ID:</span>
-                        <span class="font-semibold">{{ $payment->transaction_id }}</span>
-                    </div>
-                    <div class="flex justify-between">
                         <span class="text-gray-600">Amount:</span>
                         <span class="font-semibold text-lg">৳{{ number_format($payment->amount, 2) }}</span>
                     </div>
@@ -76,7 +72,7 @@
                     <div class="bg-green-50 border border-green-200 rounded-lg p-4">
                         <h4 class="text-sm font-semibold text-green-800 mb-2">Payment Instructions:</h4>
                         <ol class="text-sm text-green-700 space-y-1 list-decimal list-inside">
-                            <li>Send ৳{{ number_format($payment->amount, 2) }} to Nagad number: <strong>017XXXXXXXX</strong></li>
+                            <li>Send ৳{{ number_format($payment->amount, 2) }} to Nagad number: <strong>01783632543</strong></li>
                             <li>Complete the payment using your Nagad PIN</li>
                             <li>Copy the transaction ID from Nagad confirmation message</li>
                             <li>Enter your Nagad number and transaction ID above</li>
